@@ -182,7 +182,7 @@ small{opacity:1;color:var(--sub)}#err{color:#c4452f;min-height:0;margin:2px 0}
 
 .card.nw,.card.evo{animation:glow .8s infinite alternate!important}@keyframes glow{from{box-shadow:0 5px 0 var(--line),0 0 4px #ffb300}to{box-shadow:0 5px 0 var(--line),0 0 18px #ffb300}}
 .card .pp5 u.nx{animation:none}
-.noarmy #btnSummon,.noarmy #btnSkill,.noarmy #btnUp,.noarmy #btnRep,.noarmy #hudArmy{display:none!important}
+.noarmy #btnSummon,.noarmy #btnUp,.noarmy #btnRep,.noarmy #hudArmy{display:none!important}
 #pauseTag{top:112px!important;bottom:auto!important}
 #sResult{padding-bottom:0}#merBox{padding:8px 12px!important;margin:6px 0!important;max-width:calc(100% - 232px)}#merBox .row{flex-wrap:nowrap;gap:8px}#merBox .merb{flex:1 1 0;min-width:0;font-size:15px;line-height:1.3;padding:8px 6px;border-radius:16px}#merBox small{font-size:12px}
 #cwBox{display:none;position:absolute;inset:0;background:rgba(30,24,16,.55);z-index:41;align-items:center;justify-content:flex-start;padding-left:12px}#cwBox.on{display:flex}#cwBox .pp{display:flex;flex-direction:column;max-height:94%;width:min(480px,66%);box-sizing:border-box}#cwBody{overflow-y:auto;min-height:0;flex:1 1 auto;-webkit-overflow-scrolling:touch}
@@ -1051,8 +1051,9 @@ const QERA = ["선사 시대","고조선과 여러 나라","삼국 시대","남�
 <script>
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.49';
+const VER = 'v0.50';
 const UPDATES = [
+  { v: 'v0.50', d: '12/1', t: ['🔘 탈출 미션에서 영웅 스킬 버튼(예: 궁수 화살비)이 안 보이던 문제를 고쳤어요. 이제 탈출 미션에서도 스킬 버튼이 보여요'] },
   { v: 'v0.49', d: '12/1', t: ['🏹 궁수 화살비가 다시 잘 보여요! 적마다 하늘에서 화살이 꽂히는 모습이 나와요 (저사양 모드에서도 보여요). 다른 영웅 스킬의 타격 표시도 같이 보여요','👆 빠르게 두 번 누르면 버튼이 눌리지 않거나 캐릭터가 안 움직이던 문제를 고쳤어요 (v0.48의 확대 잠금이 너무 강했어요)'] },
   { v: 'v0.48', d: '11/30', t: ['🔒 화면이 자꾸 확대되던 문제를 막았어요. 두 손가락 확대, 빠르게 두 번 누르기, Ctrl+마우스휠·Ctrl +/- 확대를 모두 잠가서 화면이 고정돼요. 혹시 이미 확대됐다면 자동으로 원래 크기로 돌아와요'] },
   { v: 'v0.47', d: '11/27', t: ['🐞 탈출 미션에서 오른쪽 끝(깃발 근처)에 가면 자꾸 뒤로 돌려보내지던 문제를 고쳤어요. 방패병 포위 중에는 구간 이동을 하지 않고, 이동할 때 포위 중심도 같이 옮겨요','🐞 퀴즈·카드를 고르는 중에 스페이스·엔터를 누르면 스킬이 나가던 문제를 고쳤어요 (문제 푸는 중에는 스킬·소집 키가 잠겨요)','🔌 방 만들기·방 입장을 눌렀을 때 서버가 응답하지 않아도 이제 “연결 중…”이 보이고, 10초 뒤에는 이유와 함께 알려줘요. 연속으로 눌러도 방이 여러 개 만들어지지 않아요'] },
