@@ -2,7 +2,7 @@ const { chromium } = require('/home/claude/.npm-global/lib/node_modules/playwrig
 const http = require('http'), net = require('net');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const errs = [], o = {};
-  const mk = async (q) => { const p = await b.newPage({ viewport: { width: 1180, height: 820 } }); await p.addInitScript(() => { localStorage.setItem('jd_tut', '1'); localStorage.setItem('jd_upd_seen', 'v0.48'); }); p.on('pageerror', (e) => errs.push(e.message)); await p.goto('file:///home/claude/work/game/dist/index.html' + (q || '')); await p.waitForSelector('#bwj-intro', { state: 'detached' }); return p; };
+  const mk = async (q) => { const p = await b.newPage({ viewport: { width: 1180, height: 820 } }); await p.addInitScript(() => { localStorage.setItem('jd_tut', '1'); localStorage.setItem('jd_upd_seen', 'v0.49'); }); p.on('pageerror', (e) => errs.push(e.message)); await p.goto('file:///home/claude/work/game/dist/index.html' + (q || '')); await p.waitForSelector('#bwj-intro', { state: 'detached' }); return p; };
   // A) 응답 없는 서버: 연결 중 표시 + 10초 후 안내 + 버튼 복구
   const srv = net.createServer((s) => { s.on('data', () => {}); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
   let p = await mk(); await p.evaluate((u) => { document.getElementById('relayUrl').value = u; }, 'ws://127.0.0.1:' + port + '/ws');
