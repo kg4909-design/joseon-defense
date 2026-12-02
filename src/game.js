@@ -1,7 +1,8 @@
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.50';
+const VER = 'v0.51';
 const UPDATES = [
+  { v: 'v0.51', d: '12/2', t: ['🔧 "릴레이 주소를 먼저 넣어 주세요" 안내가 계속 뜨던 문제를 고쳤어요. 선생님 설정 칸에 주소가 아닌 글자가 들어가 있어도 이제 자동으로 기본 주소를 써요'] },
   { v: 'v0.50', d: '12/1', t: ['🔘 탈출 미션에서 영웅 스킬 버튼(예: 궁수 화살비)이 안 보이던 문제를 고쳤어요. 이제 탈출 미션에서도 스킬 버튼이 보여요'] },
   { v: 'v0.49', d: '12/1', t: ['🏹 궁수 화살비가 다시 잘 보여요! 적마다 하늘에서 화살이 꽂히는 모습이 나와요 (저사양 모드에서도 보여요). 다른 영웅 스킬의 타격 표시도 같이 보여요','👆 빠르게 두 번 누르면 버튼이 눌리지 않거나 캐릭터가 안 움직이던 문제를 고쳤어요 (v0.48의 확대 잠금이 너무 강했어요)'] },
   { v: 'v0.48', d: '11/30', t: ['🔒 화면이 자꾸 확대되던 문제를 막았어요. 두 손가락 확대, 빠르게 두 번 누르기, Ctrl+마우스휠·Ctrl +/- 확대를 모두 잠가서 화면이 고정돼요. 혹시 이미 확대됐다면 자동으로 원래 크기로 돌아와요'] },
@@ -1177,7 +1178,7 @@ async function startAs(mode) {
   try {
     if (mode === 'single') { Net.mode = 'single'; Net.host = true; Net.id = 'me'; }
     else {
-      let url = $('relayUrl').value.trim(); if (!url || url.includes('YOUR-WORKER')) { url = DEFAULT_RELAY; $('relayUrl').value = url; }
+      let url = $('relayUrl').value.trim(); if (!url || url.includes('YOUR-WORKER') || !/^wss?:\/\//.test(url)) { url = DEFAULT_RELAY; $('relayUrl').value = url; }
       if (url !== DEFAULT_RELAY && /^wss?:\/\//.test(url)) localStorage.setItem('hdg_relay', url); else if (url === DEFAULT_RELAY) localStorage.removeItem('hdg_relay');
       if (!/^wss?:\/\//.test(url)) throw '릴레이 주소를 먼저 넣어 주세요(선생님이 한 번만 설정)';
       let code = ($('roomCode').value || '').trim().toUpperCase(); Net.rurl = url;
