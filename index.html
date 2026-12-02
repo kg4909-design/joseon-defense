@@ -1051,8 +1051,9 @@ const QERA = ["선사 시대","고조선과 여러 나라","삼국 시대","남�
 <script>
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.51';
+const VER = 'v0.52';
 const UPDATES = [
+  { v: 'v0.52', d: '12/2', t: ['🔄 탭을 오래 열어 둬도 새 버전이 나오면 위에 "새 버전이 나왔어요" 안내가 떠요. 누르면 최신 화면으로 바뀌어요 (처음 화면에서는 저절로 바뀌어요)'] },
   { v: 'v0.51', d: '12/2', t: ['🔧 "릴레이 주소를 먼저 넣어 주세요" 안내가 계속 뜨던 문제를 고쳤어요. 선생님 설정 칸에 주소가 아닌 글자가 들어가 있어도 이제 자동으로 기본 주소를 써요'] },
   { v: 'v0.50', d: '12/1', t: ['🔘 탈출 미션에서 영웅 스킬 버튼(예: 궁수 화살비)이 안 보이던 문제를 고쳤어요. 이제 탈출 미션에서도 스킬 버튼이 보여요'] },
   { v: 'v0.49', d: '12/1', t: ['🏹 궁수 화살비가 다시 잘 보여요! 적마다 하늘에서 화살이 꽂히는 모습이 나와요 (저사양 모드에서도 보여요). 다른 영웅 스킬의 타격 표시도 같이 보여요','👆 빠르게 두 번 누르면 버튼이 눌리지 않거나 캐릭터가 안 움직이던 문제를 고쳤어요 (v0.48의 확대 잠금이 너무 강했어요)'] },
@@ -2153,6 +2154,19 @@ async function loadGame(slot) {
 }
 function renderUpdates(all) { const b = $('umBody'); if (!b) return; const L = all ? UPDATES : UPDATES.slice(0, 2); b.innerHTML = L.map((u) => `<div class="up"><b>${u.v}</b> <small>${u.d}</small><ul>${u.t.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''); $('umSub').textContent = all ? '지금까지의 업데이트예요.' : '최근 업데이트 ' + L.length + '개만 보여 드려요.'; $('umAll').style.display = all || UPDATES.length <= 2 ? 'none' : 'inline-block'; $('umAll').textContent = '이전 업데이트 모두 보기 (' + UPDATES.length + '개)'; }
 function openUpd(all) { renderUpdates(all); $('updModal').classList.add('on'); }
+// 새 버전 확인: 작은 version.json 만 가끔 읽어요 (GitHub 정적 파일이라 릴레이 한도와 무관)
+let verBusy = false;
+async function checkVer() {
+  if (verBusy || !/^https?:/.test(location.protocol)) return; verBusy = true;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); const nv = String(j.v || '');
+    if (!/^v[\d.]+$/.test(nv) || nv === VER) return;
+    const go = () => { const u = new URL(location.href); u.searchParams.set('_v', nv); location.replace(u.toString()); };
+    const idle = $('sLobby').classList.contains('on') && !Net.ws;
+    if (idle) { go(); return; }
+    if (!$('newVer')) { const d = document.createElement('div'); d.id = 'newVer'; d.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99998;background:#fff3b0;border:3px solid #7a4a1e;border-radius:16px;padding:8px 14px;font:800 15px system-ui,sans-serif;color:#3b2a14;box-shadow:0 4px 0 #7a4a1e;display:flex;gap:10px;align-items:center'; d.innerHTML = '🔄 새 버전이 나왔어요!'; const b = document.createElement('button'); b.textContent = '새로고침'; b.style.cssText = 'font:800 15px system-ui,sans-serif;padding:6px 12px;border-radius:12px;border:2px solid #7a4a1e;background:#ffa066;color:#3b2a14'; b.onclick = go; d.appendChild(b); document.body.appendChild(d); }
+  } catch (e) {} finally { verBusy = false; }
+}
 function closeUpd() { $('updModal').classList.remove('on'); try { localStorage.setItem('jd_upd_seen', VER); } catch (e) {} }
 function initUpd() { $('umClose').onclick = closeUpd; $('umX').onclick = closeUpd; $('updModal').addEventListener('pointerdown', (e) => { if (e.target.id === 'updModal') closeUpd(); }); $('umAll').onclick = () => openUpd(true); $('btnUpdL').onclick = () => openUpd(false); let seen = ''; try { seen = localStorage.getItem('jd_upd_seen') || ''; } catch (e) {} if (seen !== VER && !FAST) setTimeout(() => openUpd(false), 1800); }
 function initLobby() {
@@ -3225,7 +3239,7 @@ function draw() {
   if (V.evR) { cx.fillStyle = 'rgba(20,16,40,.85)'; rr(250, 214, 460, 66, 33); cx.fill(); cx.fillStyle = '#fff'; cx.font = 'bold 22px JD, sans-serif'; cx.textAlign = 'center'; cx.fillText('결정: ' + V.evR, 480, 255); }
   cx.restore();
 }
-function boot() { try { if (new URLSearchParams(location.search).get('teacher')) document.body.classList.add('teacher'); } catch (e) {} initLobby(); setupInput(); applySt(); show('sLobby'); window.__dbg = { QALL, nextQuiz, applyCard, slotPos, spawn, hsNow, doSummon, addAug, evoElig, evoFinish, startEvoQuiz, pasLoad, pasSave, pasActive, pasSettle, heroStats, heroStats0, MUS, BGM, beginDuel, endDuel, spawnBoss, get G() { return G; }, get V() { return V; }, Net, R, hostCtl, hostMsg, stepBattle, botAI, makeSnap, ER, pickQuiz: nextQuiz, startQuiz, QALL, endRound, gainXp, spawn, UT, ET, pickType, DIFF }; }
+function boot() { setTimeout(checkVer, 1500); setInterval(checkVer, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); }); try { if (new URLSearchParams(location.search).get('teacher')) document.body.classList.add('teacher'); } catch (e) {} initLobby(); setupInput(); applySt(); show('sLobby'); window.__dbg = { QALL, nextQuiz, applyCard, slotPos, spawn, hsNow, doSummon, addAug, evoElig, evoFinish, startEvoQuiz, pasLoad, pasSave, pasActive, pasSettle, heroStats, heroStats0, MUS, BGM, beginDuel, endDuel, spawnBoss, get G() { return G; }, get V() { return V; }, Net, R, hostCtl, hostMsg, stepBattle, botAI, makeSnap, ER, pickQuiz: nextQuiz, startQuiz, QALL, endRound, gainXp, spawn, UT, ET, pickType, DIFF }; }
 boot();
 lobbyArt();
 if (window.BWJ) BWJ.init({ game: '조선의 위기 디펜스', ver: VER, parent: '#stage' });
