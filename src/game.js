@@ -1,7 +1,8 @@
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.53';
+const VER = 'v0.54';
 const UPDATES = [
+  { v: 'v0.54', d: '12/4', t: ['📖 도감에 ⚔무기·능력 탭과 적병 탭이 생겼어요! 전투에서 카드를 얻거나 적을 만나면 하나씩 열려요 (이 기기에만 저장돼요)'] },
   { v: 'v0.53', d: '12/4', t: ['🐢 거북선이 강해졌어요! 거북선 Lv5 + 갑옷 능력을 모으고 적장을 쓰러뜨린 뒤 문제를 맞히면 ★철갑 거북선으로 진화해요 (포탄 대상 +2, 더 빠르게, 더 세게, 폭발 범위 +30%)','🔗 새 시너지 "수군 화포진": 거북선 + 대포를 함께 들면 두 무기 공격력 +15%! 둘 다 Lv5면 거북선 포탄이 터진 자리에서 한 번 더 폭발해요'] },
   { v: 'v0.52', d: '12/2', t: ['🔄 탭을 오래 열어 둬도 새 버전이 나오면 위에 "새 버전이 나왔어요" 안내가 떠요. 누르면 최신 화면으로 바뀌어요 (처음 화면에서는 저절로 바뀌어요)'] },
   { v: 'v0.51', d: '12/2', t: ['🔧 "릴레이 주소를 먼저 넣어 주세요" 안내가 계속 뜨던 문제를 고쳤어요. 선생님 설정 칸에 주소가 아닌 글자가 들어가 있어도 이제 자동으로 기본 주소를 써요'] },
@@ -1606,6 +1607,8 @@ function dexLoad() { try { return Object.assign({ s: {}, h: {}, b: {} }, JSON.pa
 function dexRec() { // 도감: 이 기기에서 만난 시너지·영웅·적장을 기록해요
   if (++dexT % 20) return; const me = V.pl.find((x) => x.id === Net.id); if (!me) return; const d = dexLoad(); let ch = false;
   if (!d.h[me.role]) { d.h[me.role] = 1; ch = true; }
+  d.c = d.c || {}; for (const k in me.cards) if (me.cards[k] > 0 && !d.c[k]) { d.c[k] = 1; ch = true; }
+  d.e = d.e || {}; if (V.ph === 'battle') for (const e of V.en || []) { const k = e[1]; if (k && k !== 'boss' && !d.e[k]) { d.e[k] = 1; ch = true; } }
   for (const y of SYN) { const lv = me.cards[y.a] && me.cards[y.b] ? ((me.cards[y.a] >= 5 && me.cards[y.b] >= 5) ? 2 : 1) : 0; if (lv > (d.s[y.k] || 0)) { d.s[y.k] = lv; ch = true; } }
   if (V.ph === 'battle') { d.bn = d.bn || {}; for (const e of V.en || []) if (e[1] === 'boss') { const nm = (e[8] || V.bn || BOSSN[V.rd] || [''])[0]; if (nm && !d.bn[nm]) { d.bn[nm] = 1; ch = true; } } }
   if (ch) try { localStorage.setItem('jd_dex', JSON.stringify(d)); } catch (e) {}
@@ -1680,6 +1683,13 @@ function buildBook(tab) {
     const got = SYN.filter((y) => d.s[y.k]).length; h = `<p class="bk-n">발견한 시너지 ${got}/${SYN.length} — 두 카드를 함께 가지면 보너스, 능력 짝은 둘 다 Lv.5면 특별 효과가 열려요!<br>⚔ <b>무기 진화</b>: 무기를 Lv.5로 키우고 그 무기의 <b>짝 능력</b>(카드에 ★로 표시)을 1개 이상 가진 채 적장을 쓰러뜨리면 문제가 나와요. 맞히면 진화!</p><div class="bk-g">` + SYN.map((y) => { const lv = d.s[y.k] | 0; return `<div class="bk-c${lv ? '' : ' lk'}"><div class="bk-i"><img src="${ICON(y.a)}"><span>+</span><img src="${ICON(y.b)}"></div><b>${lv ? esc(y.n) : '???'}</b><span>${lv ? esc(y.d) : '아직 못 찾았어요'}</span><small>${lv ? esc(y.t) : (WEAP[y.a] ? '무기 + 무기' : '능력 + 능력') + ' 조합'}</small><em>${y.w ? (lv ? '두 무기를 함께 쓰면 공격력 보너스!' : '') : lv === 2 ? '⭐ 특별 효과 발견: ' + esc(y.sd) : lv ? '🔒 둘 다 Lv.5 → ' + esc(y.sd) : ''}</em></div>`; }).join('') + '</div>';
   } else if (tab === 'hero') {
     h = '<div class="bk-g">' + Object.keys(ROLE).map((k) => { const r = ROLE[k], ok = k === 'admiral' ? hidOK() : LEG[k] ? legOK(k) : d.h[k]; return `<div class="bk-c${ok ? '' : ' lk'}"><b>${ok ? esc(r.n) : '???'}</b><span>${ok ? esc(HERO_BLURB[k]) : (k === 'admiral' ? '네 챕터 영웅을 모두 모으면 열려요' : LEG[k] ? (LEG[k].solo !== undefined ? '혼자 하기 ' + CH[LEG[k].solo].n + ' 챕터를 깨면 열려요' : '협동전 보상 조각 ' + LEG[k].need + '개로 열려요') : '아직 써 보지 않았어요')}</span><small>${ok ? esc(r.tag.join(' · ')) : ''}</small></div>`; }).join('') + '</div>';
+  } else if (tab === 'card') {
+    const ids = CARDS.map((c) => c.id), wl = CARDS.filter((c) => WEAP[c.id]), al = CARDS.slice(CARDS.findIndex((c) => c.id === 'armor'), CARDS.findIndex((c) => c.id === 'wall')), dc = d.c || {};
+    const one = (c) => { const ok = !!dc[c.id]; return `<div class="bk-c${ok ? '' : ' lk'}"><b>${ok ? esc(c.n) : '???'}</b><span>${ok ? esc(c.d) : '아직 얻지 못했어요'}</span><small>${ok ? esc(c.t) : ''}</small></div>`; };
+    h = `<p class="bk-n">얻어 본 무기 ${wl.filter((c) => dc[c.id]).length}/${wl.length} · 능력 ${al.filter((c) => dc[c.id]).length}/${al.length} — 전투 중 카드로 얻으면 도감이 열려요. 짧은 설명은 게임 규칙이고, 역사 설명은 읽기 쉽게 줄인 보충이에요.</p><p class="bk-n">⚔ 무기</p><div class="bk-g">` + wl.map(one).join('') + '</div><p class="bk-n" style="margin-top:10px">✨ 능력</p><div class="bk-g">' + al.map(one).join('') + '</div>';
+  } else if (tab === 'foe') {
+    const FD = { grunt: '가장 흔한 보병이에요. 무리 지어 거점으로 몰려와요', shoot: '멀리서 활이나 조총을 쏘는 적이에요', cav: '빠르게 달려드는 기병이에요', cannon: '아주 먼 곳에서 포를 쏘는 적이에요', tank: '체력이 많고 한 방이 센 중갑 병사예요', shld: '방패로 길을 막는 적이에요. 돌아서 공격해요', camp: '부수면 보상이 나오는 보급 창고예요' }, de = d.e || {}, ks = Object.keys(FD);
+    h = `<p class="bk-n">만난 적병 ${ks.filter((k) => de[k]).length}/${ks.length} — 전투에서 만나면 열려요. 설명은 게임 규칙 설명이고, 역사 설명은 아직 넣지 않았어요(출처 확인 후 추가 예정).</p><div class="bk-g">` + ks.map((k) => { const ok = !!de[k]; return `<div class="bk-c${ok ? '' : ' lk'}"><b>${ok ? esc(ET[k].n) : '???'}</b><span>${ok ? esc(FD[k]) : '아직 만나지 못했어요'}</span></div>`; }).join('') + '</div>';
   } else if (tab === 'boss') {
     const seen = {}; BOSSN.concat(BOSS_EXTRA).forEach((b, i) => { if (!b) return; const x = (seen[b[0]] = seen[b[0]] || { d: b[1], r: [], ok: 0 }); if (i < BOSSN.length) x.r.push(i); if ((d.bn || {})[b[0]] || d.b[i]) x.ok = 1; });
     const ks = Object.keys(seen); h = `<p class="bk-n">만난 적장 ${ks.filter((k) => seen[k].ok).length}/${ks.length} — 적장 설명은 교과서 밖 보충이라 선생님 확인이 필요해요.</p><div class="bk-g">` + ks.map((k) => { const x = seen[k]; return `<div class="bk-c${x.ok ? '' : ' lk'}"><b>${x.ok ? esc(k) : '???'}</b><span>${x.ok ? esc(x.d) : '아직 만나지 못했어요'}</span><small>${x.ok ? (x.r.length ? '출현: ' + x.r.map((i) => esc(R[i].nm)).join(', ') : '무한 모드 최종 보스') : ''}</small></div>`; }).join('') + '</div>';
