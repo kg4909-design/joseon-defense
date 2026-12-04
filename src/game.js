@@ -1,7 +1,8 @@
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.52';
+const VER = 'v0.53';
 const UPDATES = [
+  { v: 'v0.53', d: '12/4', t: ['🐢 거북선이 강해졌어요! 거북선 Lv5 + 갑옷 능력을 모으고 적장을 쓰러뜨린 뒤 문제를 맞히면 ★철갑 거북선으로 진화해요 (포탄 대상 +2, 더 빠르게, 더 세게, 폭발 범위 +30%)','🔗 새 시너지 "수군 화포진": 거북선 + 대포를 함께 들면 두 무기 공격력 +15%! 둘 다 Lv5면 거북선 포탄이 터진 자리에서 한 번 더 폭발해요'] },
   { v: 'v0.52', d: '12/2', t: ['🔄 탭을 오래 열어 둬도 새 버전이 나오면 위에 "새 버전이 나왔어요" 안내가 떠요. 누르면 최신 화면으로 바뀌어요 (처음 화면에서는 저절로 바뀌어요)'] },
   { v: 'v0.51', d: '12/2', t: ['🔧 "릴레이 주소를 먼저 넣어 주세요" 안내가 계속 뜨던 문제를 고쳤어요. 선생님 설정 칸에 주소가 아닌 글자가 들어가 있어도 이제 자동으로 기본 주소를 써요'] },
   { v: 'v0.50', d: '12/1', t: ['🔘 탈출 미션에서 영웅 스킬 버튼(예: 궁수 화살비)이 안 보이던 문제를 고쳤어요. 이제 탈출 미션에서도 스킬 버튼이 보여요'] },
@@ -159,6 +160,7 @@ const SYN = [
   { k: 'hwacha_rocket', w: 1, a: 'hwacha', b: 'rocket', n: '신기전 화차', d: '두 무기 공격력 +15%', sd: '화살 비와 로켓이 두 배!', t: '화차에서 신기전을 쏘아 올려요' },
   { k: 'sword_spear', w: 1, a: 'sword', b: 'spear', n: '창검진', d: '두 무기 공격력 +15%', sd: '창은 5갈래, 환도는 두 번 휘둘러요', t: '창병과 도검병이 함께 서는 진' },
   { k: 'flail_buddha', w: 1, a: 'flail', b: 'buddha', n: '승병 철퇴', d: '두 무기 공격력 +15%', sd: '철퇴가 4개로 늘고 독경이 적을 멈춰 세워요', t: '승병이 철퇴와 독경으로 싸워요' },
+  { k: 'turtle_cannon', w: 1, a: 'turtle', b: 'cannon', n: '수군 화포진', d: '두 무기 공격력 +15%', sd: '거북선 포탄이 터진 자리에서 한 번 더 폭발해요', t: '거북선과 화포가 함께하는 수군의 화포 전술' },
   { k: 'stone_bomb', w: 1, a: 'stone', b: 'bomb', n: '투척전', d: '두 무기 공격력 +15%', sd: '돌이 터지고 폭탄이 두 발!', t: '던져서 싸우는 무기들' },
   { k: 'armor_guard', a: 'armor', b: 'guard', n: '철벽 수비', d: '최대 체력 +10%', sd: '쓰러져도 한 번 되살아나요 (탈출 제외)', t: '갑옷과 방패' },
   { k: 'horse_scout', a: 'horse', b: 'scout', n: '기마 척후', d: '이동 속도 +8%', sd: '이동 +25%, 말의 충돌 피해 2배', t: '말을 탄 척후병' },
@@ -168,7 +170,7 @@ const SYN = [
   { k: 'medic_study', a: 'medic', b: 'study', n: '동의보감', d: '회복·경험치 조금 증가', sd: '회복 2.5배, 경험치 +25%', t: '의학을 배우고 익혀 사람을 살려요' }
 ];
 function calcSyn(p) {
-  const c = p.cards; p.sy = {}; p.sa = {}; p.sn = p.sn || {};
+  const c = p.cards; p.sy = {}; p.sa = {}; p.sn = p.sn || {}; p.sx = { tc: (c.turtle | 0) >= 5 && (c.cannon | 0) >= 5 };
   for (const y of SYN) { const a = c[y.a] || 0, b = c[y.b] || 0; if (!a || !b) continue; const sp = a >= 5 && b >= 5;
     if (y.w) p.sy[y.a] = p.sy[y.b] = 1; else p.sa[y.k] = sp ? 2 : 1;
     const lv = sp && !y.w ? 2 : 1; if ((p.sn[y.k] || 0) < lv) { p.sn[y.k] = lv; if (G) G.info = { id: Date.now() + Math.random(), tt: (sp ? '✨ 특수 능력! ' : '🔗 시너지! ') + y.n + (G.order.length > 1 ? ' (' + p.name + ')' : ''), tx: sp ? y.sd : y.d + ' · ' + y.t }; } }
@@ -816,7 +818,7 @@ function stepBattle(dt) {
     if (c.musket) { if (tick('mk', 0.5)) { const t = nearest(p.x, p.y, 370); if (t) { p.mk = Math.max(0.3, 0.85 - 0.1 * c.musket) * (c.evo_musket ? 0.8 : 1); const dm = (25 + 14 * c.musket) * mulOf('musket') * (c.evo_musket ? 1.3 : 1); if (c.evo_musket) { const a = Math.atan2(t.y - p.y, t.x - p.x), L = lineHit(p, a, 370, 10, dm, 4); G.shots.push([p.x, p.y - 20, p.x + Math.cos(a) * L, p.y - 20 + Math.sin(a) * L, 0, 'gun']); } else { dmgEnemy(t, dm); G.shots.push([p.x, p.y - 20, t.x, t.y, 0, 'gun']); } } } }
     if (c.rocket) { if (tick('rk', 1.5)) { const ts = randNear(p, 400, Math.min(14 + 2 * VL, (3 + c.rocket) * (c.evo_rocket ? 2 : 1) + 2 * VL)); if (ts.length) { p.rk = Math.max(2.2, 4.4 - 0.5 * c.rocket) * (c.evo_rocket ? 0.75 : 1); const dm = (30 + 14 * c.rocket) * mulOf('rocket') * (c.evo_rocket ? 1.2 : 1); for (const t of ts) { dmgEnemy(t, dm); splash(t.x, t.y, (50 + (c.evo_rocket ? 20 : 0)) * ao, dm * 0.8, t); G.shots.push([p.x, p.y - 30, t.x, t.y, 1, 'hwa']); } } else p.rk = 0.3; } }
     if (c.stone) { if (tick('st', 0.4)) { const n = 1 + Math.floor(c.stone / 2) + (c.evo_stone ? 2 : 0) + VL, ts = randNear(p, 270, n); if (ts.length) { p.st = Math.max(0.45, 1.15 - 0.13 * c.stone) * (c.evo_stone ? 0.8 : 1); const dm = (16 + 9 * c.stone) * mulOf('stone'); for (const t of ts) { dmgEnemy(t, dm); if (t.t !== 'boss' && t.t !== 'camp') t.st = Math.max(t.st, c.evo_stone ? 0.7 : 0.35); if (c.evo_stone) splash(t.x, t.y, 44 * ao, dm, t); G.shots.push([p.x, p.y - 20, t.x, t.y, 0, 'stone']); } } else p.st = 0.2; } }
-    if (c.turtle) { if (tick('tt', 0.8)) { const ts = randNear(p, 360, 3 + c.turtle + VL); if (ts.length) { p.tt = Math.max(0.9, 2.0 - 0.2 * c.turtle); const dm = (26 + 12 * c.turtle) * mul; for (const t of ts) { dmgEnemy(t, dm); splash(t.x, t.y, 52 * ao, dm, t); G.shots.push([p.x, p.y - 20, t.x, t.y, 1, 'cannon']); } } else p.tt = 0.3; } }
+    if (c.turtle) { if (tick('tt', 0.8)) { const ev = !!c.evo_turtle, ts = randNear(p, 360, 3 + c.turtle + VL + (ev ? 2 : 0)); if (ts.length) { p.tt = Math.max(0.9, 2.0 - 0.2 * c.turtle) * (ev ? 0.75 : 1); const dm = (26 + 12 * c.turtle) * mulOf('turtle') * (ev ? 1.4 : 1), rr = 52 * ao * (ev ? 1.3 : 1); for (const t of ts) { dmgEnemy(t, dm); splash(t.x, t.y, rr, dm, t); if (p.sx && p.sx.tc) { splash(t.x, t.y, rr * 1.4, dm * 0.5, t); G.fx.push([t.x, t.y, 60, 'boom']); } G.shots.push([p.x, p.y - 20, t.x, t.y, 1, 'cannon']); } } else p.tt = 0.3; } }
     if (c.hwacha) { if (tick('hw', 3)) { p.hw = Math.max(3, 7.5 - 0.9 * c.hwacha) * (c.evo_hwacha ? 0.65 : 1); let n = 0; const hm = c.evo_hwacha ? 2 : 1; for (const e of G.en) if (e.t !== 'camp' && n < (6 + 3 * c.hwacha) * hm + 3 * VL && Math.hypot(e.x - p.x, e.y - p.y) < 300) { dmgEnemy(e, (26 * c.hwacha + 10) * mulOf('hwacha') * (c.evo_hwacha ? 1.5 : 1)); G.shots.push([p.x, p.y - 30, e.x, e.y, 1, 'hwa']); n++; } } }
     if (c.spear) { p.sp1 = (p.sp1 === undefined ? 0.5 : p.sp1) - dta; if (p.sp1 <= 0) { const evo = !!c.evo_spear, L = 150 + 18 * c.spear + (evo ? 70 : 0), t = nearest(p.x, p.y, L + 30);
         if (t) { p.sp1 = Math.max(0.5, 1.25 - 0.14 * c.spear) * (evo ? 0.8 : 1); const nD = evo ? 5 : c.spear >= 5 ? 3 : c.spear >= 3 ? 2 : 1, base = Math.atan2(t.y - p.y, t.x - p.x), spread = evo ? 0.36 : 0.3, dm = (18 + 9 * c.spear) * mulOf('spear') * (evo ? 1.6 : 1), tier = (evo || c.spear >= 5) ? 2 : c.spear >= 3 ? 1 : 0;
