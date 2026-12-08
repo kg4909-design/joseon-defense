@@ -148,6 +148,22 @@ small{opacity:1;color:var(--sub)}#err{color:#c4452f;min-height:0;margin:2px 0}
 #sBattle.lefty #btnCr{right:auto;left:228px}.noarmy #btnCr{display:none!important}
 #btnRep{position:absolute;right:104px;bottom:150px;width:72px;height:72px;border-radius:50%;background:#f3c969;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);color:var(--txt);font-size:15px;line-height:1.15;padding:0;margin:0;flex-direction:column;align-items:center;justify-content:center}#btnRep small{font-size:12px}#btnRep.dis{filter:grayscale(.7);opacity:.7}#sBattle.lefty #btnRep{right:auto;left:104px}#raidTag{position:absolute;left:50%;top:98px;transform:translateX(-50%);padding:5px 14px;border-radius:16px;background:rgba(40,30,20,.78);color:#fff;font-size:15px;font-weight:800;pointer-events:none;white-space:nowrap;z-index:5}
 #btnSumAll{position:absolute;right:134px;bottom:104px;width:84px;height:36px;border-radius:18px;background:#bff0d3;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);color:var(--txt);font-size:14px;font-weight:900;padding:0;margin:0}#btnSumAll:active{transform:translateY(4px);box-shadow:0 0 0 var(--line)}#btnSumAll.dis{filter:grayscale(.7);opacity:.7}#sBattle.lefty #btnSumAll{right:auto;left:134px}.noarmy #btnSumAll{display:none!important}#sBattle.pick #btnSumAll{opacity:.5;pointer-events:none;filter:grayscale(.7)}
+#sEnding{padding:0!important;background:#0c0a18!important;overflow:hidden;cursor:pointer;color:#fff;user-select:none}
+#sEnding::before,#sEnding::after{display:none!important}
+#enBg{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity .9s}
+#enBg.on{opacity:1;animation:enKb 9s ease-out forwards}
+@keyframes enKb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+#enHeroes{position:absolute;left:0;right:0;bottom:30%;display:flex;justify-content:center;gap:2%;pointer-events:none;opacity:0;transition:opacity .9s}
+#enHeroes.on{opacity:1}#enHeroes img{height:min(34vh,200px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#enTop{position:absolute;left:0;right:0;top:0;padding:12px 16px;display:flex;justify-content:flex-start;gap:14px;align-items:center;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#enTitle{font-size:clamp(15px,2.6vw,22px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 6px #000}
+#enSkip{font-size:15px;padding:6px 14px;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:18px;margin:0}
+#enBox{position:absolute;left:4%;right:4%;bottom:5%;padding:14px 20px 12px;background:rgba(10,8,22,.72);border:2px solid rgba(255,230,160,.55);border-radius:16px;min-height:76px;box-sizing:border-box}
+#enTx{font-size:clamp(16px,2.9vw,26px);line-height:1.6;font-weight:700;word-break:keep-all;white-space:pre-line;text-shadow:0 1px 3px #000}
+#enHint{text-align:right;font-size:13px;opacity:.7;margin-top:2px;animation:enBl 1.4s infinite}@keyframes enBl{50%{opacity:.25}}
+#enDots{position:absolute;left:0;right:0;bottom:1.2%;display:flex;justify-content:center;gap:7px}
+#enDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}#enDots i.on{background:#ffd34d}
+#enBadge{position:absolute;left:18px;top:62px;font-size:12px;opacity:.7;display:none;text-shadow:0 1px 3px #000}#enBadge.on{display:block}
 #btnUp small{font-size:12px}#btnUp.dis{filter:grayscale(.7);opacity:.7}#sBattle.lefty #btnUp{right:auto;left:14px}
 #hudArmy{left:134px;top:94px}
 #hudWeap{position:absolute;left:10px;top:138px;display:flex;flex-wrap:wrap;gap:4px;width:300px}
@@ -597,7 +613,8 @@ input[type=range]{touch-action:pan-x!important}
 </div>
 </div>
 
-<div class="screen" id="sBook"><div class="scHead"><h2>📖 도감 · 🏅 도전·업적 · 🏆 랭킹</h2></div><div id="bookTabs"><button data-t="syn">시너지</button><button data-t="hero">영웅</button><button data-t="card">무기·능력</button><button data-t="foe">적병</button><button data-t="boss">적장</button><button data-t="rank">랭킹</button><button data-t="daily">일일 도전</button><button data-t="ach">업적·칭호</button><button data-t="pas">🎖 숙련도</button></div><div class="scBody" id="bookBody"></div><div class="scFoot"><button id="bookBack" class="sec">← 처음으로</button></div></div>
+<div class="screen" id="sBook"><div class="scHead"><h2>📖 도감 · 🏅 도전·업적 · 🏆 랭킹</h2></div><div id="bookTabs"><button data-t="syn">시너지</button><button data-t="hero">영웅</button><button data-t="card">무기·능력</button><button data-t="foe">적병</button><button data-t="boss">적장</button><button data-t="ending">🎬 엔딩</button><button data-t="rank">랭킹</button><button data-t="daily">일일 도전</button><button data-t="ach">업적·칭호</button><button data-t="pas">🎖 숙련도</button></div><div class="scBody" id="bookBody"></div><div class="scFoot"><button id="bookBack" class="sec">← 처음으로</button></div></div>
+<div class="screen" id="sEnding"><div id="enBg"></div><div id="enHeroes"></div><div id="enTop"><button id="enSkip">⏭ 건너뛰기</button><span id="enTitle"></span></div><div id="enBox"><div id="enTx"></div><div id="enHint">화면을 눌러 계속 ▶</div></div><div id="enDots"></div><div id="enBadge">AI가 상상해서 그린 그림이에요</div></div>
 <div class="screen" id="sEnd"><div class="scHead"><h2 id="endH">끝까지 지켜 냈어요! 🎉</h2></div><div class="scBody"><div class="panel" id="endText" style="font-size:18px;white-space:normal"></div></div><div class="scFoot"><button id="btnEndless" style="display:none">♾ 무한 모드 시작!</button><button onclick="location.reload()">처음으로</button></div></div>
 <div id="rotWarn"><div><div class="rw-ph">📱</div><b>화면을 가로로 돌려 주세요</b><p>이 게임은 가로 화면에서 가장 잘 보여요.<br>자동 회전이 꺼져 있다면 켜 주세요!</p></div></div>
 <script>
@@ -1052,8 +1069,9 @@ const QERA = ["선사 시대","고조선과 여러 나라","삼국 시대","남�
 <script>
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.56';
+const VER = 'v0.57';
 const UPDATES = [
+  { v: 'v0.57', d: '12/8', t: ['🎬 엔딩이 생겼어요! 챕터를 끝까지 깨면 그림과 글로 이야기가 나오는 챕터 엔딩이, 모든 챕터를 마치면 이후 이야기를 암시하는 마지막 엔딩이 나와요 (화면을 누르면 다음 장면, 건너뛰기 가능). 도감의 🎬 엔딩 탭에서 다시 볼 수 있어요'] },
   { v: 'v0.56', d: '12/8', t: ['📯 "일괄 소집" 버튼이 생겼어요! 소집 버튼 위의 작은 버튼을 누르면 군량이 되는 만큼, 빈 자리가 찰 때까지 한 번에 소집해요 (키보드는 Shift+Enter)','🩹 버그 수정: 쓰러진 동료가 "의원·주먹밥·봉화" 회복을 받으면 체력바만 차고 계속 쓰러져 있던 문제 → 이제 일어나요','🧭 버그 수정: 적을 쏘면서 뒤로 걷는 동안 영웅이 반대 방향을 보던 문제 → 걷는 동안은 걷는 방향을 봐요'] },
   { v: 'v0.55', d: '12/4', t: ['🐢 버그 수정: 이순신의 거북선이 레벨업 카드로 나오지 않아 Lv1에서 멈추던 문제를 고쳤어요. 이제 거북선도 카드로 Lv5까지 올라가요','★ 진화 짝 표시: 갑옷 같은 짝 능력 카드에도 "★ 거북선 진화 짝"이 보여요'] },
   { v: 'v0.54', d: '12/4', t: ['📖 도감에 ⚔무기·능력 탭과 적병 탭이 생겼어요! 전투에서 카드를 얻거나 적을 만나면 하나씩 열려요 (이 기기에만 저장돼요)'] },
@@ -1963,7 +1981,7 @@ function stepBattle(dt) {
 }
 function endRound(win) {
   if (!G.endless && G.bossOut && !G.bossDead && G.bn) G.carryBoss = G.bn; // 못 잡은 적장은 다음에도 다시 나와요
-  G.baseHp = Math.max(0, G.baseHp); G.ph = 'result'; G.res = { win, rd: G.rd, id: Date.now() + '' + rint(1000) }; if (win && !G.endless && !G.cm && !G.daily && Net.mode === 'single' && G.rd === CH_END[R[G.rd].ch]) G.res.chr = R[G.rd].ch + 1; if (win && G.cm && !G.endless) { const m = G.cmM ? 1 : 0; G.res.rw = { sh: (G.cl || 1) + m, tk: 1 + m + ((G.cl || 1) >= 2 ? 1 : 0) }; } G.en = []; G.ev = null; if (!G.endless) { G.res.rs = { sm: G.sm ? G.sm.ok | 0 : 0, s3: G.s3 | 0, du: G.duWins | 0, cm: G.cm ? 1 : 0, hd: G.dif === DIFF.hard ? 1 : 0, ch: win ? [9, 19, 24, 29].indexOf(G.rd) : -1, kc: G.kc | 0, lv: G.lvC | 0, t: Math.floor(G.t), al: G.altN | 0, bk: G.bossDead ? 1 : 0 }; if (G.daily && !G.dailyDone) { G.dailyDone = 1; G.res.dl = { sc: (win ? 1000 : 0) + (G.kc | 0) * 4 + (G.sm ? G.sm.ok | 0 : 0) * 200 + (G.castle ? Math.round(Math.max(0, G.baseHp) / G.baseMax * 300) : 0) + (G.qokT | 0) * 30 }; } }
+  G.baseHp = Math.max(0, G.baseHp); G.ph = 'result'; G.res = { win, rd: G.rd, id: Date.now() + '' + rint(1000) }; if (win && !G.endless && !G.cm && !G.daily && G.rd === CH_END[R[G.rd].ch]) G.res.ce = R[G.rd].ch + 1; if (win && !G.endless && !G.cm && !G.daily && Net.mode === 'single' && G.rd === CH_END[R[G.rd].ch]) G.res.chr = R[G.rd].ch + 1; if (win && G.cm && !G.endless) { const m = G.cmM ? 1 : 0; G.res.rw = { sh: (G.cl || 1) + m, tk: 1 + m + ((G.cl || 1) >= 2 ? 1 : 0) }; } G.en = []; G.ev = null; if (!G.endless) { G.res.rs = { sm: G.sm ? G.sm.ok | 0 : 0, s3: G.s3 | 0, du: G.duWins | 0, cm: G.cm ? 1 : 0, hd: G.dif === DIFF.hard ? 1 : 0, ch: win ? [9, 19, 24, 29].indexOf(G.rd) : -1, kc: G.kc | 0, lv: G.lvC | 0, t: Math.floor(G.t), al: G.altN | 0, bk: G.bossDead ? 1 : 0 }; if (G.daily && !G.dailyDone) { G.dailyDone = 1; G.res.dl = { sc: (win ? 1000 : 0) + (G.kc | 0) * 4 + (G.sm ? G.sm.ok | 0 : 0) * 200 + (G.castle ? Math.round(Math.max(0, G.baseHp) / G.baseMax * 300) : 0) + (G.qokT | 0) * 30 }; } }
   G.lvq = 0; for (const id of G.order) { const p = G.pl[id]; p.offer = null; p.qz = null; p.mo = null;  }
   if (G.es) { G.es.tot = Math.floor(G.t); G.es.r = G.er + 1; G.es.over = true; G.es.clear = !!win; G.ph = 'end'; }
   else saveGame('auto', win ? G.rd + 1 : G.rd);
@@ -2438,6 +2456,7 @@ function buildBrief() {
 function buildResult() {
   recordResult();
   const r = R[V.rd], win = V.res.win; show('sResult'); $('sResult').scrollTop = 0;
+  if (win && V.res.ce && !enSeen()[String(V.res.ce - 1)]) { const rid = V.res.id; setTimeout(() => { if (V && V.ph === 'result' && V.res.id === rid && !enKey) playEnding(V.res.ce - 1); }, 700); }
   $('rsTitle').textContent = win ? (r.df ? '버텨 냈어요!' : '승리!') : (V.res.cmf ? ({ b: '봉화를 못 올렸어요…', r: '시간 안에 끝내지 못했어요…' }[V.res.cmk] || '보급기지를 못 부쉈어요…') : '거점이 무너졌어요…');
   $('rsTitle').style.color = win ? '#2f6b2a' : '#a8322a';
   { const rw = $('rsReward'), c = cwCredit(), h = chCredit(); if (h && !h.again) { rw.style.display = 'block'; rw.innerHTML = `🏆 ${CH[h.ch].n} 챕터를 모두 깼어요!<br>` + (h.k ? `🌟 전설 영웅 <b>${LEG[h.k].n}</b> 해금! <small>(내 역할에서 고를 수 있어요)</small>` : h.none ? `🎟 뽑기권 +${h.tk} <small>(이 시대 전설 영웅은 아직 없어요)</small>` : `🎟 뽑기권 +${h.tk} <small>(이 시대 전설 영웅을 이미 가지고 있어요)</small>`) + (h.hid ? '<br>⭐ 히든 영웅 <b>이순신</b> 해금! 네 영웅을 모두 모았어요' : ''); } else if (c) { rw.style.display = 'block'; const tn = c.tg ? LEG[c.tg].n : '', tl = c.tgNow ? ` (${c.have}/${LEG[c.tgNow].need})` : ''; rw.innerHTML = `🎁 협동 보상 · 🎟 뽑기권 +${c.tk}${c.sh ? ` · 🧩 ${tn ? tn + ' 조각' : '(전설 완성→뽑기권으로)'} +${c.sh}${tn ? tl : ''}` : ''}${c.un ? `<br>🌟 전설 영웅 ${LEG[c.un].n} 해금!` : ''}<br><small>보관함에서 뽑기를 해 보세요!</small>`; } else rw.style.display = 'none'; }
@@ -2641,6 +2660,54 @@ let rcSync = () => {};
 function refreshHid() { for (const k of Object.keys(LEG)) { const lb = $(LEG[k].btn); if (lb) lb.textContent = legOK(k) ? '🌟 ' + LEG[k].n : '🔒 전설'; } const hb = $('roleHid'); if (hb) hb.textContent = hidOK() ? '⭐ 이순신' : '🔒 히든'; rcSync(); }
 function rankLoad() { try { return JSON.parse(localStorage.getItem('jd_rank') || '[]'); } catch (e) { return []; } }
 function fmtT(t) { return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+
+// ----- 엔딩 연출 (그림 + 자막). 그림 파일은 art/end/ 에 두면 자동으로 쓰여요. 없으면 영웅 그림과 글로 대신해요 -----
+// 글은 교과서(교 81~84쪽) 요약(CH.sum)을 바탕으로 한 초안이며, 쪽수 확인 전 문장은 [검수]로 표시한 것을 선생님이 확인해요.
+const ENDINGS = {
+  0: { t: '임진왜란 · 1592년', hero: ['gwonyul', 'admiral'], bg: ['#1b3a5c', '#0b1624'], cuts: [
+    '1592년, 부산포 앞바다.\n도요토미 히데요시가 보낸 일본군이 바다를 건너 조선을 침략했다.', // [검수] 부산포 표현·시작 장면
+    '"명나라로 가는 길을 열어 달라."\n그 요구를 조선이 받아들이지 않자 임진왜란이 시작되었다.', // [검수] 정명가도 표현
+    '나라가 위태로웠지만 조선 사람들은 포기하지 않았다.\n수군과 의병, 명의 지원군이 힘을 합쳤다.',
+    '백성들의 노력과 영웅들의 활약으로\n조선은 큰 위기를 이겨 내고 한시름 놓게 되었다.' ] },
+  1: { t: '정유재란 · 1597년', hero: ['jinrin', 'admiral'], bg: ['#4a1f2a', '#160a10'], cuts: [
+    '1597년, 휴전 회담이 아무 성과 없이 끝났다.\n일본은 다시 군대를 이끌고 쳐들어왔다.',
+    '조선은 다시 한번 힘을 모아 맞서 싸웠다.\n그러던 중 도요토미 히데요시가 세상을 떠났다.',
+    '일본군이 물러나기 시작하자\n이순신의 수군이 물러나는 적을 공격했다.',
+    '그렇게 길고 길었던 전쟁이\n마침내 막을 내렸다.' ] },
+  2: { t: '정묘호란 · 1627년', hero: ['jeongbongsu'], bg: ['#2d3b2a', '#0e140d'], cuts: [
+    '1627년, 북쪽에서 후금이 압록강을 넘어왔다.\n인조가 명과 가까이 지내며 후금을 멀리했기 때문이었다.', // [검수] 압록강 표현 (교과서에 있는지)
+    '의병과 백성들은 성을 지키며 끝까지 맞섰다.',
+    '후금은 조선과 형제 관계를 맺고 물러갔다.\n하지만 이 평화는 오래가지 못했다…' ] },
+  3: { t: '병자호란 · 1636년', hero: ['imgyeongeop'], bg: ['#2b2a4d', '#0b0a1a'], cuts: [
+    '1636년, 후금은 나라 이름을 청으로 바꾸고\n조선에게 임금과 신하의 관계를 요구했다.',
+    '조선이 이를 거절하자 청의 군대가 쳐들어왔다.\n인조는 남한산성으로 피신했다.',
+    '추운 겨울, 성 안에서 오래 버텼지만\n인조는 남한산성에서 나와 청에 항복하였다.',
+    '전쟁은 끝났지만\n백성들의 상처는 깊었다.' ] },
+  all: { t: '조선의 위기 · 에필로그', hero: ['gwonyul', 'jinrin', 'jeongbongsu', 'imgyeongeop', 'admiral'], bg: ['#3a2f55', '#0a0814'], cuts: [
+    '임진왜란, 정유재란, 정묘호란, 병자호란.\n네 번의 큰 전쟁을 겪고도 조선은 무너지지 않았다.',
+    '전쟁의 상처를 딛고 조선은 다시 일어섰다.\n조선 후기에는 새로운 학문과 문화가 꽃피었다.', // [검수] 5-2 교과서 쪽수 확인
+    '평화로운 시간이 흐르는 듯했다.\n하지만 바다 건너에서는 새로운 힘이 자라나고 있었다.',
+    '서양의 강대국들과 근대 일본이\n조선의 문을 두드리기 시작한다…', // [검수] 후속편 설정과 서술 확인
+    '더 큰 위기가 다가온다.\n다음 이야기에서 계속…' ] }
+};
+let enDone = null, enKey = '', enI = 0, enTm = 0, enFull = '', enPos = 0;
+function enSeen() { try { return JSON.parse(localStorage.getItem('jd_en') || '{}') || {}; } catch (e) { return {}; } }
+function enMark(k) { const d = enSeen(); d[k] = 1; try { localStorage.setItem('jd_en', JSON.stringify(d)); } catch (e) {} }
+function enBack() { const m = { result: 'sResult', brief: 'sBrief', battle: 'sBattle', end: 'sEnd' }[V && V.ph]; show(m || 'sLobby'); }
+function enShow(i) {
+  const E = ENDINGS[enKey]; enI = i; const bg = $('enBg'), hr = $('enHeroes'); bg.classList.remove('on'); hr.classList.remove('on'); void bg.offsetWidth;
+  const url = 'art/end/' + (enKey === 'all' ? 'all' : 'c' + enKey) + '_' + (i + 1) + '.webp', im = new Image();
+  im.onload = () => { if (enKey && enI === i) { bg.style.backgroundImage = 'url(' + url + ')'; bg.classList.add('on'); $('enBadge').classList.add('on'); } };
+  im.onerror = () => { if (!(enKey && enI === i)) return; bg.style.backgroundImage = 'linear-gradient(160deg,' + E.bg[0] + ',' + E.bg[1] + ')'; bg.classList.add('on'); $('enBadge').classList.remove('on'); hr.innerHTML = E.hero.map((k) => { const S = (window.SPR || {})['h_' + k]; return S ? '<img src="' + (S.p || S.d) + '" alt="">' : ''; }).join(''); hr.classList.add('on'); };
+  $('enBadge').classList.remove('on'); im.src = url;
+  $('enDots').innerHTML = E.cuts.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
+  enFull = E.cuts[i]; enPos = 0; $('enTx').textContent = ''; clearInterval(enTm);
+  enTm = setInterval(() => { enPos++; $('enTx').textContent = enFull.slice(0, enPos); if (enPos >= enFull.length) clearInterval(enTm); }, 38);
+}
+function enNext() { const E = ENDINGS[enKey]; if (!E) return; if (enPos < enFull.length) { clearInterval(enTm); enPos = enFull.length; $('enTx').textContent = enFull; return; } if (enI + 1 < E.cuts.length) enShow(enI + 1); else enClose(); }
+function enClose() { clearInterval(enTm); const k = enKey, cb = enDone; enKey = ''; enDone = null; if (k) enMark(k); if (cb) cb(); else enBack(); }
+function playEnding(k, done) { k = String(k); if (!ENDINGS[k]) { if (done) done(); return; } enKey = k; enDone = done || null; show('sEnding'); $('enTitle').textContent = '🎬 ' + ENDINGS[k].t; enShow(0); }
+function initEnding() { $('sEnding').addEventListener('pointerdown', (e) => { if (e.target.id === 'enSkip') return; enNext(); }); $('enSkip').onclick = (e) => { e.stopPropagation(); enClose(); }; addEventListener('keydown', (e) => { if (enKey && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); enNext(); } else if (enKey && e.key === 'Escape') enClose(); }); }
 function buildEnd() {
   show('sEnd'); const hostOnly = (id, on) => { $(id).style.display = on && Net.host ? 'inline-block' : 'none'; };
   if (V.endless && V.es && V.es.over) {
@@ -2652,6 +2719,7 @@ function buildEnd() {
     { const key = e.tot + ':' + e.k + ':' + e.r; if (key !== lastEndKey) { lastEndKey = key; const mp = V.pl.find((x) => x.id === Net.id); let wl = 0; if (mp) for (const k in WEAP) wl = Math.max(wl, (mp.cards && mp.cards[k]) | 0); lastEndPas = sumHtml(V.sum) + '<br>' + pasResHtml(pasSettle({ food: V.food, win: e.clear, kc: e.k, lv: V.lc, t: e.tot, al: V.an, bk: 0, wl, es: 1 })); pasTip(); } $('endText').innerHTML += '<p>' + lastEndPas + '</p>'; }
     hostOnly('btnEndless', false); return;
   }
+  if (!enSeen().all) setTimeout(() => { if (V && V.ph === 'end' && !enKey) playEnding('all'); }, 700);
   $('endH').textContent = '끝까지 지켜 냈어요! 🎉';
   $('endText').innerHTML = CH.map((c) => `<p><b>${c.n}</b> — ${esc(c.sum)} <small>(${c.pg})</small></p>`).join('') + (hidOK() ? '<p><b>⭐ 히든 영웅 이순신!</b> 역할을 고를 때 이순신을 고를 수 있어요. 거북선의 포로 싸워요.</p>' : '<p><small>🔒 네 챕터의 전설 영웅(권율·진린·정봉수·임경업)을 모두 모으면 히든 영웅 이순신이 열려요. 혼자 하기에서 챕터를 끝까지 깨 보세요!</small></p>') + '<p><b>이제 무한 모드로 돌입합니다!</b> 30라운드가 끝없이 이어지고 적이 계속 강해져요. 버틴 시간·처치 수·퀴즈 정답으로 랭킹을 겨뤄 보세요.</p>';
   hostOnly('btnEndless', true);
@@ -2739,6 +2807,9 @@ function buildBook(tab) {
     const got = SYN.filter((y) => d.s[y.k]).length; h = `<p class="bk-n">발견한 시너지 ${got}/${SYN.length} — 두 카드를 함께 가지면 보너스, 능력 짝은 둘 다 Lv.5면 특별 효과가 열려요!<br>⚔ <b>무기 진화</b>: 무기를 Lv.5로 키우고 그 무기의 <b>짝 능력</b>(카드에 ★로 표시)을 1개 이상 가진 채 적장을 쓰러뜨리면 문제가 나와요. 맞히면 진화!</p><div class="bk-g">` + SYN.map((y) => { const lv = d.s[y.k] | 0; return `<div class="bk-c${lv ? '' : ' lk'}"><div class="bk-i"><img src="${ICON(y.a)}"><span>+</span><img src="${ICON(y.b)}"></div><b>${lv ? esc(y.n) : '???'}</b><span>${lv ? esc(y.d) : '아직 못 찾았어요'}</span><small>${lv ? esc(y.t) : (WEAP[y.a] ? '무기 + 무기' : '능력 + 능력') + ' 조합'}</small><em>${y.w ? (lv ? '두 무기를 함께 쓰면 공격력 보너스!' : '') : lv === 2 ? '⭐ 특별 효과 발견: ' + esc(y.sd) : lv ? '🔒 둘 다 Lv.5 → ' + esc(y.sd) : ''}</em></div>`; }).join('') + '</div>';
   } else if (tab === 'hero') {
     h = '<div class="bk-g">' + Object.keys(ROLE).map((k) => { const r = ROLE[k], ok = k === 'admiral' ? hidOK() : LEG[k] ? legOK(k) : d.h[k]; return `<div class="bk-c${ok ? '' : ' lk'}"><b>${ok ? esc(r.n) : '???'}</b><span>${ok ? esc(HERO_BLURB[k]) : (k === 'admiral' ? '네 챕터 영웅을 모두 모으면 열려요' : LEG[k] ? (LEG[k].solo !== undefined ? '혼자 하기 ' + CH[LEG[k].solo].n + ' 챕터를 깨면 열려요' : '협동전 보상 조각 ' + LEG[k].need + '개로 열려요') : '아직 써 보지 않았어요')}</span><small>${ok ? esc(r.tag.join(' · ')) : ''}</small></div>`; }).join('') + '</div>';
+  } else if (tab === 'ending') {
+    const es = enSeen(), ks = ['0', '1', '2', '3', 'all'];
+    h = `<p class="bk-n">🎬 엔딩 ${ks.filter((k) => es[k]).length}/${ks.length} — 챕터를 끝까지 깨면 엔딩이 열려요. 열린 엔딩은 여기서 다시 볼 수 있어요. (글은 교과서 요약을 바탕으로 한 초안이에요)</p><div class="bk-g">` + ks.map((k) => { const ok = !!es[k]; return `<div class="bk-c${ok ? '' : ' lk'}"><b>${ok ? esc(ENDINGS[k].t) : '???'}</b><span>${ok ? '엔딩 ' + ENDINGS[k].cuts.length + '컷' : '아직 보지 못했어요'}</span>${ok ? `<button class="sec" data-en="${k}" style="margin-top:6px">▶ 다시 보기</button>` : ''}</div>`; }).join('') + '</div>';
   } else if (tab === 'card') {
     const ids = CARDS.map((c) => c.id), wl = CARDS.filter((c) => WEAP[c.id]), al = CARDS.slice(CARDS.findIndex((c) => c.id === 'armor'), CARDS.findIndex((c) => c.id === 'wall')), dc = d.c || {};
     const one = (c) => { const ok = !!dc[c.id]; return `<div class="bk-c${ok ? '' : ' lk'}"><b>${ok ? esc(c.n) : '???'}</b><span>${ok ? esc(c.d) : '아직 얻지 못했어요'}</span><small>${ok ? esc(c.t) : ''}</small></div>`; };
@@ -2767,6 +2838,7 @@ function buildBook(tab) {
   }
   B.innerHTML = h; B.scrollTop = 0;
   const dg = B.querySelector('#dlGo'); if (dg) dg.onclick = startDaily;
+  B.querySelectorAll('button[data-en]').forEach((b) => { b.onclick = () => playEnding(b.dataset.en, () => buildBook('ending')); });
   B.querySelectorAll('button[data-rw]').forEach((b) => { b.onclick = () => { const A = achLoad(), k = b.dataset.rw, f = LVF[k] ? 'lf' : 'bd'; A[f] = A[f] === k ? '' : k; achSave(A); try { sendProf(); } catch (e) {} buildBook('ach'); }; });
   B.querySelectorAll('button[data-pu]').forEach((b) => { b.onclick = () => { const D = pasLoad(), k = b.dataset.pu, lv = D.lv[k] | 0, c = PAS_COST[lv]; if (!PAS[k] || !pasOpen(D, k) || lv >= PAS_MAX || D.food < c) { toast('식량이 모자라요 🌾' + (c || '')); return; } D.food -= c; D.lv[k] = lv + 1; if (!D.eq.includes(k) && D.eq.length < pasSlots(D)) D.eq.push(k); pasSave(D); sendProf(); pasTip(); buildBook('pas'); }; });
   B.querySelectorAll('button[data-pe]').forEach((b) => { b.onclick = () => { const D = pasLoad(), k = b.dataset.pe, i = D.eq.indexOf(k); if (i >= 0 && i < pasSlots(D)) D.eq.splice(i, 1); else { D.eq = D.eq.filter((x) => x !== k); if (D.eq.slice(0, pasSlots(D)).length >= pasSlots(D)) { toast('칸이 가득 찼어요. 다른 패시브를 먼저 해제해요'); return; } D.eq.push(k); } pasSave(D); sendProf(); pasTip(); buildBook('pas'); }; });
@@ -3256,7 +3328,7 @@ function draw() {
   if (V.evR) { cx.fillStyle = 'rgba(20,16,40,.85)'; rr(250, 214, 460, 66, 33); cx.fill(); cx.fillStyle = '#fff'; cx.font = 'bold 22px JD, sans-serif'; cx.textAlign = 'center'; cx.fillText('결정: ' + V.evR, 480, 255); }
   cx.restore();
 }
-function boot() { setTimeout(checkVer, 1500); setInterval(checkVer, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); }); try { if (new URLSearchParams(location.search).get('teacher')) document.body.classList.add('teacher'); } catch (e) {} initLobby(); setupInput(); applySt(); show('sLobby'); window.__dbg = { FACE, offerCards, QALL, nextQuiz, applyCard, slotPos, spawn, hsNow, doSummon, addAug, evoElig, evoFinish, startEvoQuiz, pasLoad, pasSave, pasActive, pasSettle, heroStats, heroStats0, MUS, BGM, beginDuel, endDuel, spawnBoss, get G() { return G; }, get V() { return V; }, Net, R, hostCtl, hostMsg, stepBattle, botAI, makeSnap, ER, pickQuiz: nextQuiz, startQuiz, QALL, endRound, gainXp, spawn, UT, ET, pickType, DIFF }; }
+function boot() { setTimeout(checkVer, 1500); setInterval(checkVer, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); }); try { if (new URLSearchParams(location.search).get('teacher')) document.body.classList.add('teacher'); } catch (e) {} initLobby(); initEnding(); setupInput(); applySt(); show('sLobby'); window.__dbg = { playEnding, enNext, enSeen, ENDINGS, FACE, offerCards, QALL, nextQuiz, applyCard, slotPos, spawn, hsNow, doSummon, addAug, evoElig, evoFinish, startEvoQuiz, pasLoad, pasSave, pasActive, pasSettle, heroStats, heroStats0, MUS, BGM, beginDuel, endDuel, spawnBoss, get G() { return G; }, get V() { return V; }, Net, R, hostCtl, hostMsg, stepBattle, botAI, makeSnap, ER, pickQuiz: nextQuiz, startQuiz, QALL, endRound, gainXp, spawn, UT, ET, pickType, DIFF }; }
 boot();
 lobbyArt();
 if (window.BWJ) BWJ.init({ game: '조선의 위기 디펜스', ver: VER, parent: '#stage' });

@@ -145,6 +145,22 @@ small{opacity:1;color:var(--sub)}#err{color:#c4452f;min-height:0;margin:2px 0}
 #sBattle.lefty #btnCr{right:auto;left:228px}.noarmy #btnCr{display:none!important}
 #btnRep{position:absolute;right:104px;bottom:150px;width:72px;height:72px;border-radius:50%;background:#f3c969;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);color:var(--txt);font-size:15px;line-height:1.15;padding:0;margin:0;flex-direction:column;align-items:center;justify-content:center}#btnRep small{font-size:12px}#btnRep.dis{filter:grayscale(.7);opacity:.7}#sBattle.lefty #btnRep{right:auto;left:104px}#raidTag{position:absolute;left:50%;top:98px;transform:translateX(-50%);padding:5px 14px;border-radius:16px;background:rgba(40,30,20,.78);color:#fff;font-size:15px;font-weight:800;pointer-events:none;white-space:nowrap;z-index:5}
 #btnSumAll{position:absolute;right:134px;bottom:104px;width:84px;height:36px;border-radius:18px;background:#bff0d3;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);color:var(--txt);font-size:14px;font-weight:900;padding:0;margin:0}#btnSumAll:active{transform:translateY(4px);box-shadow:0 0 0 var(--line)}#btnSumAll.dis{filter:grayscale(.7);opacity:.7}#sBattle.lefty #btnSumAll{right:auto;left:134px}.noarmy #btnSumAll{display:none!important}#sBattle.pick #btnSumAll{opacity:.5;pointer-events:none;filter:grayscale(.7)}
+#sEnding{padding:0!important;background:#0c0a18!important;overflow:hidden;cursor:pointer;color:#fff;user-select:none}
+#sEnding::before,#sEnding::after{display:none!important}
+#enBg{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity .9s}
+#enBg.on{opacity:1;animation:enKb 9s ease-out forwards}
+@keyframes enKb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+#enHeroes{position:absolute;left:0;right:0;bottom:30%;display:flex;justify-content:center;gap:2%;pointer-events:none;opacity:0;transition:opacity .9s}
+#enHeroes.on{opacity:1}#enHeroes img{height:min(34vh,200px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#enTop{position:absolute;left:0;right:0;top:0;padding:12px 16px;display:flex;justify-content:flex-start;gap:14px;align-items:center;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#enTitle{font-size:clamp(15px,2.6vw,22px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 6px #000}
+#enSkip{font-size:15px;padding:6px 14px;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:18px;margin:0}
+#enBox{position:absolute;left:4%;right:4%;bottom:5%;padding:14px 20px 12px;background:rgba(10,8,22,.72);border:2px solid rgba(255,230,160,.55);border-radius:16px;min-height:76px;box-sizing:border-box}
+#enTx{font-size:clamp(16px,2.9vw,26px);line-height:1.6;font-weight:700;word-break:keep-all;white-space:pre-line;text-shadow:0 1px 3px #000}
+#enHint{text-align:right;font-size:13px;opacity:.7;margin-top:2px;animation:enBl 1.4s infinite}@keyframes enBl{50%{opacity:.25}}
+#enDots{position:absolute;left:0;right:0;bottom:1.2%;display:flex;justify-content:center;gap:7px}
+#enDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}#enDots i.on{background:#ffd34d}
+#enBadge{position:absolute;left:18px;top:62px;font-size:12px;opacity:.7;display:none;text-shadow:0 1px 3px #000}#enBadge.on{display:block}
 #btnUp small{font-size:12px}#btnUp.dis{filter:grayscale(.7);opacity:.7}#sBattle.lefty #btnUp{right:auto;left:14px}
 #hudArmy{left:134px;top:94px}
 #hudWeap{position:absolute;left:10px;top:138px;display:flex;flex-wrap:wrap;gap:4px;width:300px}
@@ -594,7 +610,8 @@ input[type=range]{touch-action:pan-x!important}
 </div>
 </div>
 
-<div class="screen" id="sBook"><div class="scHead"><h2>📖 도감 · 🏅 도전·업적 · 🏆 랭킹</h2></div><div id="bookTabs"><button data-t="syn">시너지</button><button data-t="hero">영웅</button><button data-t="card">무기·능력</button><button data-t="foe">적병</button><button data-t="boss">적장</button><button data-t="rank">랭킹</button><button data-t="daily">일일 도전</button><button data-t="ach">업적·칭호</button><button data-t="pas">🎖 숙련도</button></div><div class="scBody" id="bookBody"></div><div class="scFoot"><button id="bookBack" class="sec">← 처음으로</button></div></div>
+<div class="screen" id="sBook"><div class="scHead"><h2>📖 도감 · 🏅 도전·업적 · 🏆 랭킹</h2></div><div id="bookTabs"><button data-t="syn">시너지</button><button data-t="hero">영웅</button><button data-t="card">무기·능력</button><button data-t="foe">적병</button><button data-t="boss">적장</button><button data-t="ending">🎬 엔딩</button><button data-t="rank">랭킹</button><button data-t="daily">일일 도전</button><button data-t="ach">업적·칭호</button><button data-t="pas">🎖 숙련도</button></div><div class="scBody" id="bookBody"></div><div class="scFoot"><button id="bookBack" class="sec">← 처음으로</button></div></div>
+<div class="screen" id="sEnding"><div id="enBg"></div><div id="enHeroes"></div><div id="enTop"><button id="enSkip">⏭ 건너뛰기</button><span id="enTitle"></span></div><div id="enBox"><div id="enTx"></div><div id="enHint">화면을 눌러 계속 ▶</div></div><div id="enDots"></div><div id="enBadge">AI가 상상해서 그린 그림이에요</div></div>
 <div class="screen" id="sEnd"><div class="scHead"><h2 id="endH">끝까지 지켜 냈어요! 🎉</h2></div><div class="scBody"><div class="panel" id="endText" style="font-size:18px;white-space:normal"></div></div><div class="scFoot"><button id="btnEndless" style="display:none">♾ 무한 모드 시작!</button><button onclick="location.reload()">처음으로</button></div></div>
 <div id="rotWarn"><div><div class="rw-ph">📱</div><b>화면을 가로로 돌려 주세요</b><p>이 게임은 가로 화면에서 가장 잘 보여요.<br>자동 회전이 꺼져 있다면 켜 주세요!</p></div></div>
 <script>
