@@ -1,7 +1,8 @@
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.55';
+const VER = 'v0.56';
 const UPDATES = [
+  { v: 'v0.56', d: '12/8', t: ['📯 "일괄 소집" 버튼이 생겼어요! 소집 버튼 위의 작은 버튼을 누르면 군량이 되는 만큼, 빈 자리가 찰 때까지 한 번에 소집해요 (키보드는 Shift+Enter)','🩹 버그 수정: 쓰러진 동료가 "의원·주먹밥·봉화" 회복을 받으면 체력바만 차고 계속 쓰러져 있던 문제 → 이제 일어나요','🧭 버그 수정: 적을 쏘면서 뒤로 걷는 동안 영웅이 반대 방향을 보던 문제 → 걷는 동안은 걷는 방향을 봐요'] },
   { v: 'v0.55', d: '12/4', t: ['🐢 버그 수정: 이순신의 거북선이 레벨업 카드로 나오지 않아 Lv1에서 멈추던 문제를 고쳤어요. 이제 거북선도 카드로 Lv5까지 올라가요','★ 진화 짝 표시: 갑옷 같은 짝 능력 카드에도 "★ 거북선 진화 짝"이 보여요'] },
   { v: 'v0.54', d: '12/4', t: ['📖 도감에 ⚔무기·능력 탭과 적병 탭이 생겼어요! 전투에서 카드를 얻거나 적을 만나면 하나씩 열려요 (이 기기에만 저장돼요)'] },
   { v: 'v0.53', d: '12/4', t: ['🐢 거북선이 강해졌어요! 거북선 Lv5 + 갑옷 능력을 모으고 적장을 쓰러뜨린 뒤 문제를 맞히면 ★철갑 거북선으로 진화해요 (포탄 대상 +2, 더 빠르게, 더 세게, 폭발 범위 +30%)','🔗 새 시너지 "수군 화포진": 거북선 + 대포를 함께 들면 두 무기 공격력 +15%! 둘 다 Lv5면 거북선 포탄이 터진 자리에서 한 번 더 폭발해요'] },
@@ -179,6 +180,7 @@ function calcSyn(p) {
 }
 // ----- 무기 진화: 무기 Lv5 + 짝 능력 1개 이상 + 적장을 쓰러뜨린 뒤 나오는 문제 정답 -----
 const WPAIR = { bow: 'train', nu: 'crit', cannon: 'powder', musket: 'forge', rocket: 'powder', hwacha: 'forge', sword: 'armor', spear: 'guard', flail: 'spirit', buddha: 'medic', stone: 'scout', bomb: 'gong', turtle: 'armor' }; // 게임 균형용 짝 (역사 설명 아님)
+function healHero(h, f) { if (h.down > 0) { h.down = 0; h.hp = Math.max(h.hp, h.mx * f); h.fz = 3; G.fx.push([h.x, h.y, 70, 'lvl']); } else h.hp = Math.min(h.mx, h.hp + h.mx * f); } // 쓰러진 동료는 회복하면 되살아나요
 function evoElig(p) { const c = p.cards || {}, o = []; for (const k in WEAP) if ((c[k] | 0) >= 5 && !c['evo_' + k] && (c[WPAIR[k]] | 0) >= 1) o.push(k); return o; }
 function cardName(id) { const c = CARDS.find((x) => x.id === id); return c ? c.n : id; }
 function startEvoQuiz() { // 적장 처치 → 문제 → 정답이면 진화! (아무도 진화할 수 없으면 일반 카드 문제)
@@ -360,7 +362,7 @@ function applyCard(p, id) {
   if (id === 'food') G.foodMul += 0.3;
   if (id === 'rage') G.buffAtk = 20;
   if (id === 'volun') { doSummon(true); doSummon(true); }
-  if (id === 'heal') for (const q of G.order) { const h = G.pl[q]; h.hp = Math.min(h.mx, h.hp + h.mx * 0.5); }
+  if (id === 'heal') for (const q of G.order) healHero(G.pl[q], 0.5);
 }
 const POOL = {}; for (const k in WEAP) if (k !== 'turtle') POOL[k] = 1; for (const k in ABIL) POOL[k] = 1;
 const QALL = (() => { const m = { '삼국 시대': 2, '남북국 시대': 3, '고려 시대': 4, '조선 초기': 5 }; const a = QB.map((x, i) => ({ id: 'b' + i, era: x[0], q: [x[1], x[2], x[3], x[4]] })); ER.forEach((x, i) => a.push({ id: 'e' + i, era: m[x[4]] != null ? m[x[4]] : 5, q: x })); R.forEach((r, i) => a.push({ id: 'r' + i, era: 6 + r.ch, ch: r.ch, q: r.q })); QC.forEach((x, i) => a.push({ id: 'c' + i, era: 50, core: 1, lbl: x[0], q: [x[1], x[2], x[3], x[4]] })); return a; })();
@@ -496,7 +498,7 @@ function offerCards(p) {
   const fb = ['heal', 'rage', G.obj !== 'e' ? 'food' : null, G.obj !== 'e' ? 'volun' : null, G.castle ? 'wall' : null].filter(Boolean); while (o.length < 4 && fb.length) o.push(fb.splice(rint(fb.length), 1)[0]);
   p.offer = o; p.offT = 14; }
 function applyEvent(k) {
-  if (k === 'camp') for (const q of G.order) { const h = G.pl[q]; h.hp = Math.min(h.mx, h.hp + h.mx * 0.35); }
+  if (k === 'camp') for (const q of G.order) healHero(G.pl[q], 0.35);
   if (k === 'wall') G.baseHp = Math.min(G.baseMax, G.baseHp + G.baseMax * 0.25);
   if (k === 'atk') G.buffAtk = 30;
   if (k === 'food') G.food += 80;
@@ -585,7 +587,7 @@ function beaconStep(dt) {
   const FT = CLV[G.cl || 2].ft, hs_ = G.order.map((id) => G.pl[id]).filter((p) => p.hp > 0 && !(p.down > 0) && !p.away);
   const occ = G.cmPl.map(([x, y]) => hs_.filter((p) => Math.hypot(p.x - x, p.y - y) < 90).length); G.cmOc = occ.map((n) => (n > 0 ? 1 : 0));
   if (occ[0] > 0 && occ[1] > 0) G.cmG = Math.min(100, G.cmG + dt * 100 / FT); else if ((G.cl || 2) >= 2) G.cmG = Math.max(0, G.cmG - dt * 3);
-  if (G.cmG >= 100) { G.cmD = true; for (const id of G.order) { const h = G.pl[id]; h.hp = Math.min(h.mx, h.hp + h.mx * 0.35); G.fx.push([h.x, h.y, 50, 'lvl']); } G.food += 120; for (const e of G.en) if (e.t !== 'boss' && e.t !== 'camp') dmgEnemy(e, 220 + 10 * G.sc); for (const q of G.cmPl) G.fx.push([q[0], q[1], 160, 'boom']); G.info = { id: Date.now() + Math.random(), tt: '🔥 봉화가 올랐어요!', tx: '응원군이 달려와 적을 쓸어내고, 모두 체력 35% 회복 · 군량 +120' }; }
+  if (G.cmG >= 100) { G.cmD = true; for (const id of G.order) { const h = G.pl[id]; healHero(h, 0.35); G.fx.push([h.x, h.y, 50, 'lvl']); } G.food += 120; for (const e of G.en) if (e.t !== 'boss' && e.t !== 'camp') dmgEnemy(e, 220 + 10 * G.sc); for (const q of G.cmPl) G.fx.push([q[0], q[1], 160, 'boom']); G.info = { id: Date.now() + Math.random(), tt: '🔥 봉화가 올랐어요!', tx: '응원군이 달려와 적을 쓸어내고, 모두 체력 35% 회복 · 군량 +120' }; }
 }
 function castCr(p) {
   const D = CRD[p.cr]; p.cc = D.cd; const d2 = (e, x, y) => Math.hypot(e.x - x, e.y - y);
@@ -760,7 +762,7 @@ function stepBattle(dt) {
   if (G.du) { duelStep(dt); return; }
   G.t += dt; if (G.endless) { const r = Math.floor(G.t / 60); if (r !== G.er) endlessRound(r); } if (G.buffAtk > 0) G.buffAtk -= dt; if (G.slowT > 0) G.slowT -= dt;
   // 사건(투표)
-  if (!G.ev) for (let k = 0; k < 2; k++) if (!G.evDone[k] && prog >= (k ? 0.68 : 0.35)) { G.evDone[k] = true; const E = EVENTS[(G.rd + k) % 3]; let eo = E.o.map((x) => G.obj === 'e' ? (x.k === 'food' ? { n: '주먹밥을 나눠 먹는다', d: '모든 동료 체력 30% 회복', k: 'camp' } : x.k === 'volun' ? { n: '길잡이를 따라간다', d: '30초간 모든 공격력 +40%', k: 'atk' } : x) : x); if (!G.castle && eo[0].k === 'wall') eo = [{ n: '진을 굳게 친다', d: '모든 동료 체력 35% 회복', k: 'camp' }, eo[1]]; G.ev = { t: E.t, q: E.q, o: eo, votes: {}, left: 14 }; break; }
+  if (!G.ev) for (let k = 0; k < 2; k++) if (!G.evDone[k] && prog >= (k ? 0.68 : 0.35)) { G.evDone[k] = true; const E = EVENTS[(G.rd + k) % 3]; let eo = E.o.map((x) => G.obj === 'e' ? (x.k === 'food' ? { n: '주먹밥을 나눠 먹는다', d: '모든 동료 체력 35% 회복(쓰러진 동료도 일어나요)', k: 'camp' } : x.k === 'volun' ? { n: '길잡이를 따라간다', d: '30초간 모든 공격력 +40%', k: 'atk' } : x) : x); if (!G.castle && eo[0].k === 'wall') eo = [{ n: '진을 굳게 친다', d: '모든 동료 체력 35% 회복', k: 'camp' }, eo[1]]; G.ev = { t: E.t, q: E.q, o: eo, votes: {}, left: 14 }; break; }
   if (G.ev) { G.ev.left -= dt; const allVoted = G.order.every((id) => G.pl[id].away || G.ev.votes[id] != null); if (G.ev.left <= 0 || allVoted) { const c = [0, 0]; for (const id in G.ev.votes) c[G.ev.votes[id]]++; const w = c[0] === c[1] ? rint(2) : (c[0] > c[1] ? 0 : 1); applyEvent(G.ev.o[w].k); G.ev.done = G.ev.o[w].n; G.evShow = 3; G.evR = G.ev; G.ev = null; } }
   if (G.evShow > 0) { G.evShow -= dt; if (G.evShow <= 0) G.evR = null; }
   // 야간 전투 (보통·어려움)
@@ -929,6 +931,7 @@ function hostMsg(from, m) {
   else if (m.k === 'cr' && G.ph === 'battle' && !G.du && G.cm && p.cr && p.cr !== 'guard' && (p.cc || 0) <= 0 && !p.down && p.hp > 0) castCr(p);
   else if (m.k === 'pause' && G.ph === 'battle' && (G.order.length === 1 || from === G.order[0])) { G.paused = !!m.v; G.pausedAt = G.paused ? Date.now() : 0; }
   else if (m.k === 'summon' && G.ph === 'battle' && G.obj !== 'e' && !G.du) doSummon(false);
+  else if (m.k === 'summonAll' && G.ph === 'battle' && G.obj !== 'e' && !G.du) { let n = 0; while (n < 20 && doSummon(false)) n++; if (!n) G.info = { id: Date.now() + Math.random(), tt: '소집 불가', tx: '군량이 모자라거나 자리가 가득 찼어요' }; }
   else if (m.k === 'upg' && G.ph === 'battle' && G.obj !== 'e' && G.upg < 5 && G.food >= UPC[G.upg]) { G.food -= UPC[G.upg]; G.upg++; if (G.castle) { G.baseMax = Math.round(G.baseMax * 1.25); G.baseHp = Math.min(G.baseMax, G.baseHp + G.baseMax * 0.3); } else for (const q of G.order) { const h = G.pl[q]; h.hp = Math.min(h.mx, h.hp + h.mx * 0.3); } G.fx.push([G.ax, G.ay, 110, 'merge']); }
   else if (m.k === 'merge' && G.ph === 'battle') { if (m.a >= 0 && m.a < SLOTN && m.b >= 0 && m.b < SLOTN) doMerge(m.a | 0, m.b | 0); }
   else if (m.k === 'qa' && p.offer && p.qz && p.qs === 0 && from === G.qzr && m.i >= 0 && m.i < p.qz.o.length) {
@@ -1316,11 +1319,11 @@ function setupInput() {
   const up = (e) => { if (e.pointerId !== joy.id) return; joy.on = false; ring.style.display = knob.style.display = 'none'; };
   z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
   const KN = (e) => { const c = e.code || ''; return c === 'KeyW' ? 'w' : c === 'KeyA' ? 'a' : c === 'KeyS' ? 's' : c === 'KeyD' ? 'd' : e.key.toLowerCase(); };
-  addEventListener('keydown', (e) => { keys[KN(e)] = 1; const t = e.target && e.target.tagName, typing = t === 'BUTTON' || t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || $('sBattle').classList.contains('pick'); if (typing) return; if (e.key === ' ') sendHost({ k: 'skill' }); if (e.key === 'Enter') sendHost({ k: 'summon' }); });
+  addEventListener('keydown', (e) => { keys[KN(e)] = 1; const t = e.target && e.target.tagName, typing = t === 'BUTTON' || t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || $('sBattle').classList.contains('pick'); if (typing) return; if (e.key === ' ') sendHost({ k: 'skill' }); if (e.key === 'Enter') sendHost({ k: e.shiftKey ? 'summonAll' : 'summon' }); });
   addEventListener('keyup', (e) => { keys[KN(e)] = 0; });
 
   const clearKeys = () => { keys = {}; }; addEventListener('blur', clearKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
-  $('btnSummon').onpointerdown = () => sendHost({ k: 'summon' }); $('btnUp').onpointerdown = () => sendHost({ k: 'upg' }); $('btnRep').onpointerdown = () => sendHost({ k: 'rep' });
+  $('btnSummon').onpointerdown = () => sendHost({ k: 'summon' }); $('btnSumAll').onpointerdown = () => sendHost({ k: 'summonAll' }); $('btnUp').onpointerdown = () => sendHost({ k: 'upg' }); $('btnRep').onpointerdown = () => sendHost({ k: 'rep' });
   $('btnSkill').onpointerdown = () => sendHost({ k: 'skill' });
   $('btnCr').onpointerdown = () => sendHost({ k: 'cr' });
   $('cv').addEventListener('pointerdown', (e) => { if (!V || V.ph !== 'battle') return; const [px, py] = pt(e), x = px / Z + cam.x, y = py / Z + cam.y; let hit = -1, bd = 44; for (let i = 0; i < (V.slots || 8); i++) { const u = V.un && V.un[i]; if (!u) continue; const s = u.x !== undefined ? [u.x, u.y] : slotPos(i, V.ax, V.ay), d = Math.hypot(s[0] - x, s[1] - 12 - y); if (d < bd) { bd = d; hit = i; } }
@@ -1733,7 +1736,7 @@ function updateHUD() {
     $('btnPause').style.display = (Net.host || V.pl.length === 1) ? 'block' : 'none'; $('pSave').style.display = Net.mode === 'single' ? 'inline-block' : 'none'; const tg = $('pauseTag'); tg.textContent = V.vp ? '🗳 투표하는 동안 게임이 멈춰요' : V.cp ? '⭐ 카드를 골라 주세요 (게임이 멈춰 있어요)' : ''; tg.style.display = (V.vp || V.cp) ? 'block' : 'none'; }
   $('hudFood').textContent = '🌾 ' + V.food; { const n = V.un.filter(Boolean).length; $('hudArmy').textContent = '🛡 병력 ' + n + '/' + V.slots; const me = V.pl.find((x) => x.id === Net.id); if (me) { let h = ''; for (const k of ORD) { const lv = me.cards[k] || 0; if (!lv) continue; const ev = me.cards['evo_' + k]; h += `<span class="eq${WEAP[k] ? ' wp' : ''}${ev ? ' ev' : ''}" title="${CARDS.find((x) => x.id === k).n}"><img src="${ICON(k)}"><b>Lv.${lv}${ev ? '★' : ''}</b></span>`; } for (const y of SYN) { const a = me.cards[y.a] || 0, b2 = me.cards[y.b] || 0; if (a && b2) h += `<span class="wc w" title="${y.t}">${a >= 5 && b2 >= 5 ? '✨' : '🔗'} ${y.n}</span>`; } if (h !== $('hudWeap')._h) { $('hudWeap')._h = h; $('hudWeap').innerHTML = h; } }
     const bu = $('btnUp'); bu.innerHTML = (V.castle ? '성 강화' : '진영 강화') + (V.upg >= 5 ? '<br><small>최대</small>' : `<br><small>Lv.${V.upg} · 🌾${V.ucost}</small>`); bu.classList.toggle('dis', V.upg >= 5 || V.food < V.ucost); } { const br = $('btnRep'); br.style.display = V.castle ? 'flex' : 'none'; br.innerHTML = '성 수리<br><small>' + (V.rcd > 0 ? V.rcd + '초' : '🌾' + V.rc) + '</small>'; br.title = '성 체력 +' + V.rh + '%'; br.classList.toggle('dis', V.food < V.rc || V.bh >= V.bm || V.rcd > 0); const rt = $('raidTag'); let tx = ''; if (V.du) tx = ''; else if (V.bi) tx = '🛡 성이 잠시 안전해요!'; else if (V.ph === 'battle' && V.wv > 0 && !V.endless) { const n = Math.ceil(V.wv); tx = V.obj === 'e' ? '' : V.t < 30 ? `🌱 준비 시간 · 대규모 습격까지 ${n}초` : `⚔️ 대규모 습격까지 ${n}초`; } rt.textContent = tx; rt.style.display = tx ? 'block' : 'none'; }
-  $('btnSummon').innerHTML = `소집<br><small>군량 ${V.cost}</small>`; $('btnSummon').classList.toggle('dis', V.food < V.cost || !V.un.includes(null));
+  $('btnSummon').innerHTML = `소집<br><small>군량 ${V.cost}</small>`; $('btnSummon').classList.toggle('dis', V.food < V.cost || !V.un.includes(null)); $('btnSumAll').classList.toggle('dis', V.food < V.cost || !V.un.includes(null));
   { const sk = V.du ? '구르기' : (SKILL[p.role] || SKILL.militia).n; $('btnSkill').style.fontSize = sk.length > 3 ? '19px' : ''; $('btnSkill').innerHTML = p.cd > 0 ? `${sk}<br><small>${Math.ceil(p.cd)}초</small>` : `${sk}<br><small>준비!</small>`; } $('btnSkill').classList.toggle('dis', p.cd > 0 || p.down > 0);
   { const bc = $('btnCr'), D = CRD[p.cr]; if (V.cm && D && D.ab && V.ph === 'battle') { bc.style.display = 'flex'; bc.innerHTML = p.cc > 0 ? `${D.ic} ${D.ab}<br><small>${p.cc}초</small>` : `${D.ic} ${D.ab}<br><small>준비!</small>`; bc.classList.toggle('dis', p.cc > 0 || p.down > 0 || !!V.du); } else bc.style.display = 'none'; const ct = $('coopTag'); const ctx = (V.cm && V.ph === 'battle') ? cmText() : ''; ct.textContent = ctx; ct.style.display = ctx ? 'block' : 'none'; }
   $('barHp').style.width = Math.max(0, p.hp / p.mx * 100) + '%'; $('barXp').style.width = Math.min(100, V.xp / V.need * 100) + '%'; $('hudLv').textContent = 'Lv.' + p.lv + ' · ' + ROLE[p.role].n; { const av = $('meAv'); if (av.dataset.r !== p.role && window.SPR && SPR[RSP[p.role]]) { av.dataset.r = p.role; av.src = SPR[RSP[p.role]].p || SPR[RSP[p.role]].d; } }
@@ -1885,7 +1888,7 @@ function kickOf(key, tm) { const k = KICK.get(key); if (!k) return { dx: 0, dy: 
 function noteShot(a, tm) { const dx = a[2] - a[0], dy = a[3] - a[1], L = Math.hypot(dx, dy) || 1; let key = null;
   if (V.un) for (let i = 0; i < SLOTN; i++) { const uu = V.un[i], q = uu && uu.x !== undefined ? [uu.x, uu.y] : slotPos(i, V.ax, V.ay); if (V.un[i] && Math.abs(q[0] - a[0]) < 40 && Math.abs(q[1] - a[1]) < 40) { key = 'u' + i; break; } }
   if (!key) { let bd = 60; for (const p of V.pl) { const q = RP.get(p.id); if (!q) continue; const d = Math.hypot(q[0] - a[0], q[1] - a[1]); if (d < bd) { bd = d; key = 'h' + p.id; } } }
-  if (key) { KICK.set(key, { t: tm, ux: dx / L, uy: dy / L }); FACE.set(key, dx < 0); } }
+  if (key) { KICK.set(key, { t: tm, ux: dx / L, uy: dy / L }); { const rq = key[0] === 'h' ? RP.get(key.slice(1)) : null; if (!rq || Math.abs(rq[4] || 0) <= 25) FACE.set(key, dx < 0); } } }
 
 // ---- 수묵채색 배경 (한 번만 그려서 재사용) ----
 const BGC = {};
@@ -2046,7 +2049,7 @@ function draw() {
       if (e[7]) { cx.fillStyle = '#e98a3c'; cx.strokeStyle = '#5b3a1c'; cx.lineWidth = 2; cx.beginPath(); cx.arc(q[0], fy - h - 4, 9, 0, 7); cx.fill(); cx.stroke(); cx.fillStyle = '#fff'; cx.font = 'bold 11px JD, sans-serif'; cx.textAlign = 'center'; cx.fillText('포', q[0], fy - h); cx.textAlign = 'left'; }
       if (e[4] < 1 || el) { const bw = Math.max(26, h * 0.5), by = fy - h - 6; if (el) { cx.fillStyle = '#ffcf33'; cx.font = 'bold 13px JD, sans-serif'; cx.textAlign = 'center'; cx.fillText('★정예', q[0], by - 4); } cx.fillStyle = 'rgba(0,0,0,.55)'; rr(q[0] - bw / 2, by, bw, 5, 2.5); cx.fill(); cx.fillStyle = '#ff6b6b'; rr(q[0] - bw / 2, by, bw * Math.max(0.05, e[4]), 5, 2.5); cx.fill(); } }]); }
   for (const p of V.pl) { const q = lerpTo(p.id, p.x, p.y, 0.45), mine = p.id === Net.id, key = 'h' + p.id, mv = Math.hypot(q[4] || 0, q[5] || 0) / 20, kk = kickOf(key, tm), fy = q[1] + 18, H = (p.role === 'admiral' || LEG[p.role]) ? 76 : 62;
-    if (Math.abs(q[4] || 0) > 25 && !(KICK.has(key) && tm - KICK.get(key).t < 0.5)) FACE.set(key, q[4] < 0);
+    if (Math.abs(q[4] || 0) > 25) FACE.set(key, q[4] < 0);
     DL.push([mine ? fy + 70 : fy, () => { const walk = Math.min(1, mv / 4), sn = Math.sin(tm * 10 + p.id.length), dn = p.down > 0; cx.globalAlpha = dn ? 0.45 : (p.fz > 0 && Math.floor(performance.now() / 120) % 2 ? 0.65 : 1);
       if (p.cards && p.cards.buddha && !dn) { const cb = p.cards, lv = cb.buddha, evo = !!cb.evo_buddha, mx = lv >= 5 || evo, R = 105 + 16 * lv + (evo ? 40 : 0), cy = q[1] - 8;
         const gr = cx.createRadialGradient(q[0], cy, R * 0.2, q[0], cy, R); gr.addColorStop(0, 'rgba(255,236,150,0)'); gr.addColorStop(1, 'rgba(255,214,90,' + (mx ? 0.3 : 0.17) + ')'); cx.fillStyle = gr; cx.beginPath(); cx.arc(q[0], cy, R, 0, 7); cx.fill();
@@ -2201,7 +2204,7 @@ function draw() {
   if (V.evR) { cx.fillStyle = 'rgba(20,16,40,.85)'; rr(250, 214, 460, 66, 33); cx.fill(); cx.fillStyle = '#fff'; cx.font = 'bold 22px JD, sans-serif'; cx.textAlign = 'center'; cx.fillText('결정: ' + V.evR, 480, 255); }
   cx.restore();
 }
-function boot() { setTimeout(checkVer, 1500); setInterval(checkVer, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); }); try { if (new URLSearchParams(location.search).get('teacher')) document.body.classList.add('teacher'); } catch (e) {} initLobby(); setupInput(); applySt(); show('sLobby'); window.__dbg = { offerCards, QALL, nextQuiz, applyCard, slotPos, spawn, hsNow, doSummon, addAug, evoElig, evoFinish, startEvoQuiz, pasLoad, pasSave, pasActive, pasSettle, heroStats, heroStats0, MUS, BGM, beginDuel, endDuel, spawnBoss, get G() { return G; }, get V() { return V; }, Net, R, hostCtl, hostMsg, stepBattle, botAI, makeSnap, ER, pickQuiz: nextQuiz, startQuiz, QALL, endRound, gainXp, spawn, UT, ET, pickType, DIFF }; }
+function boot() { setTimeout(checkVer, 1500); setInterval(checkVer, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVer(); }); try { if (new URLSearchParams(location.search).get('teacher')) document.body.classList.add('teacher'); } catch (e) {} initLobby(); setupInput(); applySt(); show('sLobby'); window.__dbg = { FACE, offerCards, QALL, nextQuiz, applyCard, slotPos, spawn, hsNow, doSummon, addAug, evoElig, evoFinish, startEvoQuiz, pasLoad, pasSave, pasActive, pasSettle, heroStats, heroStats0, MUS, BGM, beginDuel, endDuel, spawnBoss, get G() { return G; }, get V() { return V; }, Net, R, hostCtl, hostMsg, stepBattle, botAI, makeSnap, ER, pickQuiz: nextQuiz, startQuiz, QALL, endRound, gainXp, spawn, UT, ET, pickType, DIFF }; }
 boot();
 lobbyArt();
 if (window.BWJ) BWJ.init({ game: '조선의 위기 디펜스', ver: VER, parent: '#stage' });
