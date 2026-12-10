@@ -41,7 +41,7 @@ small{opacity:.8}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #btnSummon{bottom:98px;background:linear-gradient(#5ee59a,#26b86a);box-shadow:0 6px 0 #167a46,0 10px 16px rgba(0,0,0,.4)}
 #btnSkill{bottom:14px;background:linear-gradient(#ffa066,#f0622b);box-shadow:0 6px 0 #a83c12,0 10px 16px rgba(0,0,0,.4)}
 #btnSummon:active,#btnSkill:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
-#joyZone{position:absolute;left:0;top:90px;width:430px;height:450px}
+#joyZone{position:absolute;left:0;top:90px;width:960px;height:450px}
 #joyRing,#joyKnob{position:absolute;display:none;border-radius:50%;pointer-events:none}
 #joyRing{width:110px;height:110px;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
 #joyKnob{width:50px;height:50px;background:radial-gradient(circle at 35% 30%,#fff,#cfd6ff);box-shadow:0 3px 8px rgba(0,0,0,.4)}
@@ -1069,8 +1069,9 @@ const QERA = ["선사 시대","고조선과 여러 나라","삼국 시대","남�
 <script>
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.57';
+const VER = 'v0.58';
 const UPDATES = [
+  { v: 'v0.58', d: '12/10', t: ['🕹 휴대폰·태블릿에서 화면 어디를 눌러 끌어도 캐릭터가 움직여요 (이전에는 왼쪽 일부만 됐어요). 손가락이 멀리 가면 조이스틱이 따라와서 방향을 바꾸기 쉬워졌어요', '⌨ 키보드로 움직일 때 방향키와 스페이스가 화면을 밀거나 버튼을 또 누르는 문제를 막았어요'] },
   { v: 'v0.57', d: '12/8', t: ['🎬 엔딩이 생겼어요! 챕터를 끝까지 깨면 그림과 글로 이야기가 나오는 챕터 엔딩이, 모든 챕터를 마치면 이후 이야기를 암시하는 마지막 엔딩이 나와요 (화면을 누르면 다음 장면, 건너뛰기 가능). 도감의 🎬 엔딩 탭에서 다시 볼 수 있어요'] },
   { v: 'v0.56', d: '12/8', t: ['📯 "일괄 소집" 버튼이 생겼어요! 소집 버튼 위의 작은 버튼을 누르면 군량이 되는 만큼, 빈 자리가 찰 때까지 한 번에 소집해요 (키보드는 Shift+Enter)','🩹 버그 수정: 쓰러진 동료가 "의원·주먹밥·봉화" 회복을 받으면 체력바만 차고 계속 쓰러져 있던 문제 → 이제 일어나요','🧭 버그 수정: 적을 쏘면서 뒤로 걷는 동안 영웅이 반대 방향을 보던 문제 → 걷는 동안은 걷는 방향을 봐요'] },
   { v: 'v0.55', d: '12/4', t: ['🐢 버그 수정: 이순신의 거북선이 레벨업 카드로 나오지 않아 Lv1에서 멈추던 문제를 고쳤어요. 이제 거북선도 카드로 Lv5까지 올라가요','★ 진화 짝 표시: 갑옷 같은 짝 능력 카드에도 "★ 거북선 진화 짝"이 보여요'] },
@@ -2384,21 +2385,22 @@ function setupInput() {
   $('btnGear').onpointerdown = () => $('setBox').classList.toggle('on'); $('btnGearL').onclick = () => $('setBox').classList.toggle('on'); $('setClose').onclick = () => $('setBox').classList.remove('on');
   const z = $('joyZone'), knob = $('joyKnob'), ring = $('joyRing');
   const pt = (e) => { const r = $('stage').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-  z.addEventListener('pointerdown', (e) => { z.setPointerCapture(e.pointerId); const [x, y] = pt(e); joy = { on: true, id: e.pointerId, ox: x, oy: y, x, y }; ring.style.display = knob.style.display = 'block'; ring.style.left = x - JR + 'px'; ring.style.top = y - JR + 'px'; knob.style.left = x - 24 + 'px'; knob.style.top = y - 24 + 'px'; });
-  z.addEventListener('pointermove', (e) => { if (!joy.on || e.pointerId !== joy.id) return; const [x, y] = pt(e); joy.x = x; joy.y = y; let dx = x - joy.ox, dy = y - joy.oy; const l = Math.hypot(dx, dy); if (l > JR) { dx *= JR / l; dy *= JR / l; } knob.style.left = joy.ox + dx - 24 + 'px'; knob.style.top = joy.oy + dy - 24 + 'px'; });
+  z.addEventListener('pointerdown', (e) => { if (joy.on) return; if (tapUnit(e)) return; z.setPointerCapture(e.pointerId); const [x, y] = pt(e); joy = { on: true, id: e.pointerId, ox: x, oy: y, x, y }; ring.style.display = knob.style.display = 'block'; ring.style.left = x - JR + 'px'; ring.style.top = y - JR + 'px'; knob.style.left = x - 24 + 'px'; knob.style.top = y - 24 + 'px'; });
+  z.addEventListener('pointermove', (e) => { if (!joy.on || e.pointerId !== joy.id) return; const [x, y] = pt(e); joy.x = x; joy.y = y; let dx = x - joy.ox, dy = y - joy.oy; const l = Math.hypot(dx, dy); if (l > JR) { const k = (l - JR) / l; joy.ox += dx * k; joy.oy += dy * k; ring.style.left = joy.ox - JR + 'px'; ring.style.top = joy.oy - JR + 'px'; dx = x - joy.ox; dy = y - joy.oy; } knob.style.left = joy.ox + dx - 24 + 'px'; knob.style.top = joy.oy + dy - 24 + 'px'; });
   const up = (e) => { if (e.pointerId !== joy.id) return; joy.on = false; ring.style.display = knob.style.display = 'none'; };
   z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
   const KN = (e) => { const c = e.code || ''; return c === 'KeyW' ? 'w' : c === 'KeyA' ? 'a' : c === 'KeyS' ? 's' : c === 'KeyD' ? 'd' : e.key.toLowerCase(); };
-  addEventListener('keydown', (e) => { keys[KN(e)] = 1; const t = e.target && e.target.tagName, typing = t === 'BUTTON' || t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || $('sBattle').classList.contains('pick'); if (typing) return; if (e.key === ' ') sendHost({ k: 'skill' }); if (e.key === 'Enter') sendHost({ k: e.shiftKey ? 'summonAll' : 'summon' }); });
+  addEventListener('keydown', (e) => { keys[KN(e)] = 1; if ((e.key === ' ' || e.key.startsWith('Arrow')) && $('sBattle').classList.contains('on') && !$('sBattle').classList.contains('pick') && !/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) e.preventDefault(); const t = e.target && e.target.tagName, typing = t === 'BUTTON' || t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || $('sBattle').classList.contains('pick'); if (typing) return; if (e.key === ' ') sendHost({ k: 'skill' }); if (e.key === 'Enter') sendHost({ k: e.shiftKey ? 'summonAll' : 'summon' }); });
   addEventListener('keyup', (e) => { keys[KN(e)] = 0; });
 
   const clearKeys = () => { keys = {}; }; addEventListener('blur', clearKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
   $('btnSummon').onpointerdown = () => sendHost({ k: 'summon' }); $('btnSumAll').onpointerdown = () => sendHost({ k: 'summonAll' }); $('btnUp').onpointerdown = () => sendHost({ k: 'upg' }); $('btnRep').onpointerdown = () => sendHost({ k: 'rep' });
   $('btnSkill').onpointerdown = () => sendHost({ k: 'skill' });
   $('btnCr').onpointerdown = () => sendHost({ k: 'cr' });
-  $('cv').addEventListener('pointerdown', (e) => { if (!V || V.ph !== 'battle') return; const [px, py] = pt(e), x = px / Z + cam.x, y = py / Z + cam.y; let hit = -1, bd = 44; for (let i = 0; i < (V.slots || 8); i++) { const u = V.un && V.un[i]; if (!u) continue; const s = u.x !== undefined ? [u.x, u.y] : slotPos(i, V.ax, V.ay), d = Math.hypot(s[0] - x, s[1] - 12 - y); if (d < bd) { bd = d; hit = i; } }
-    if (hit < 0) { sel = -1; return; }
-    if (sel < 0) { if (V.un && V.un[hit]) sel = hit; } else { if (sel !== hit) sendHost({ k: 'merge', a: sel, b: hit }); sel = -1; } });
+  const tapUnit = (e) => { if (!V || V.ph !== 'battle') return false; const [px, py] = pt(e), x = px / Z + cam.x, y = py / Z + cam.y; let hit = -1, bd = 44; for (let i = 0; i < (V.slots || 8); i++) { const u = V.un && V.un[i]; if (!u) continue; const s = u.x !== undefined ? [u.x, u.y] : slotPos(i, V.ax, V.ay), d = Math.hypot(s[0] - x, s[1] - 12 - y); if (d < bd) { bd = d; hit = i; } }
+    if (hit < 0) { sel = -1; return false; }
+    if (sel < 0) { if (V.un && V.un[hit]) sel = hit; } else { if (sel !== hit) sendHost({ k: 'merge', a: sel, b: hit }); sel = -1; } return true; };
+  $('cv').addEventListener('pointerdown', (e) => { tapUnit(e); });
   $('btnCw').onclick = () => openCw(); $('cwClose').onclick = () => $('cwBox').classList.remove('on'); $('btnDex').onclick = () => buildBook('syn'); $('btnPas').onclick = () => buildBook('pas'); $('btnRank').onclick = () => buildBook('daily'); $('bookBack').onclick = () => show('sLobby'); document.querySelectorAll('#bookTabs button[data-t]').forEach((b) => b.onclick = () => buildBook(b.dataset.t)); $('btnEndless').onclick = () => hostCtl('endless'); $('btnNext').onclick = () => hostCtl('next'); $('btnRetry').onclick = () => hostCtl('retry'); $('btnSkip').onclick = () => hostCtl('skip');
   $('btnFight').onclick = () => hostCtl('fight'); $('btnHome').onclick = () => { if (confirmLeave()) { LASTROOM.clear(); location.reload(); } };
 }

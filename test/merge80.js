@@ -1,0 +1,20 @@
+const { chromium } = require('/home/claude/.npm-global/lib/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const errs = [];
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  await p.addInitScript(() => { localStorage.setItem('jd_tut', '1'); localStorage.setItem('jd_upd_seen', 'v0.58'); localStorage.setItem('jd_hid', '1'); });
+  p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto('file:///home/claude/joseon-defense/index.html'); await p.waitForSelector('#bwj-intro', { state: 'detached' });
+  await p.click('#btnSingle'); await p.waitForSelector('#sRoom.on');
+  await p.evaluate(() => { const D = __dbg; D.hostCtl('start', { start: 0, dur: 300, diff: 'normal', wall: 0 }); D.hostCtl('fight'); D.G.food = 500; for (let i = 0; i < 6; i++) D.doSummon(true); });
+  await p.waitForTimeout(1500);
+  const info = await p.evaluate(() => { const V = __dbg.V; const r = []; for (let i = 0; i < V.slots; i++) { const u = V.un[i]; if (!u) continue; const s = u.x !== undefined ? [u.x, u.y] : __dbg.slotPos(i, V.ax, V.ay); r.push({ i, t: u.t, lv: u.lv, sx: (s[0] - cam.x) * Z, sy: (s[1] - 12 - cam.y) * Z }); } return r; });
+  console.log(JSON.stringify(info));
+  const box = await p.locator('#stage').boundingBox(); const sc = box.width / 960;
+  const tap = async (u) => { await p.mouse.click(box.x + u.sx * sc, box.y + u.sy * sc); await p.waitForTimeout(150); };
+  const ring = () => p.evaluate(() => getComputedStyle(document.getElementById('joyRing')).display);
+  const same = info.filter((u, _, a) => a.some((v) => v !== u && v.t === u.t && v.lv === u.lv));
+  const before = await p.evaluate(() => __dbg.G.units.filter(Boolean).length);
+  if (same.length >= 2) { const a = same[0], c = same.find((u) => u !== a && u.t === a.t && u.lv === a.lv); await tap(a); console.log('ring after unit tap', await ring()); await tap(c); await p.waitForTimeout(400); const after = await p.evaluate(() => __dbg.G.units.filter(Boolean).length); console.log('units', before, '->', after, '(합쳐지면 감소)'); } else console.log('같은 유닛 쌍 없음', before);
+  console.log('ERR', JSON.stringify(errs)); await b.close();
+})();
