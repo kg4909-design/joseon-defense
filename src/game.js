@@ -1,7 +1,8 @@
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.58';
+const VER = 'v0.59';
 const UPDATES = [
+  { v: 'v0.59', d: '12/11', t: ['💬 보스전(일기토)에서 문제를 풀어야 해서 멈춰 있을 때, 또는 쓰러졌을 때 이유를 알려 주는 안내 글이 위쪽에 나와요'] },
   { v: 'v0.58', d: '12/10', t: ['🕹 휴대폰·태블릿에서 화면 어디를 눌러 끌어도 캐릭터가 움직여요 (이전에는 왼쪽 일부만 됐어요). 손가락이 멀리 가면 조이스틱이 따라와서 방향을 바꾸기 쉬워졌어요', '⌨ 키보드로 움직일 때 방향키와 스페이스가 화면을 밀거나 버튼을 또 누르는 문제를 막았어요'] },
   { v: 'v0.57', d: '12/8', t: ['🎬 엔딩이 생겼어요! 챕터를 끝까지 깨면 그림과 글로 이야기가 나오는 챕터 엔딩이, 모든 챕터를 마치면 이후 이야기를 암시하는 마지막 엔딩이 나와요 (화면을 누르면 다음 장면, 건너뛰기 가능). 도감의 🎬 엔딩 탭에서 다시 볼 수 있어요'] },
   { v: 'v0.56', d: '12/8', t: ['📯 "일괄 소집" 버튼이 생겼어요! 소집 버튼 위의 작은 버튼을 누르면 군량이 되는 만큼, 빈 자리가 찰 때까지 한 번에 소집해요 (키보드는 Shift+Enter)','🩹 버그 수정: 쓰러진 동료가 "의원·주먹밥·봉화" 회복을 받으면 체력바만 차고 계속 쓰러져 있던 문제 → 이제 일어나요','🧭 버그 수정: 적을 쏘면서 뒤로 걷는 동안 영웅이 반대 방향을 보던 문제 → 걷는 동안은 걷는 방향을 봐요'] },
@@ -1783,6 +1784,7 @@ function updateHUD() {
   const p = myP(); if (!p) return; const r = R[V.rd]; $('sBattle').classList.toggle('noarmy', V.obj === 'e');
   $('hudName').textContent = V.endless ? '♾ ' + ((V.er | 0) + 1) + '라운드' : r.nm; const rem = V.endless ? Math.ceil(60 - (V.t % 60)) : Math.max(0, Math.ceil(V.dur - V.t)); $('hudT').textContent = String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0');
   { const ov = $('wxOv'), wt = $('wxTag'); if (ov) { ov.className = V.ph === 'battle' && V.wx ? 'on ' + V.wx : ''; } if (wt) { const tx = V.ph === 'battle' ? [V.wx ? ({ rain: '🌧 비', fog: '🌫 안개', night: '🌙 밤' }[V.wx]) : '', V.mor ? '😞 사기 하락 ' + V.mor + '초' : ''].filter(Boolean).join(' · ') : ''; wt.textContent = tx; wt.style.display = tx ? 'block' : 'none'; } }
+  { const du = $('duTag'), mq = V.pl && V.pl.find((q) => q.id === Net.id); let tx = ''; if (V.ph === 'battle' && V.du && mq) { const humans = V.pl.filter((q) => !q.bt && !q.aw).length; if (mq.offer && humans === 1) tx = V.du.ph === 'warn' ? '📖 문제를 풀면 대결이 시작돼요' : '📖 문제를 풀면 대결이 다시 시작돼요'; else if (mq.hp <= 0 && V.pl.some((q) => q.id !== mq.id && q.hp > 0)) tx = '😵 쓰러졌어요! 친구가 이기면 되살아나요'; } du.style.display = tx ? 'block' : 'none'; if (tx) du.textContent = tx; }
   { const dt2 = $('dnTag'), mp = V.pl && V.pl.find((q) => q.id === Net.id); if (V.ph === 'battle' && mp && mp.down > 0) { dt2.style.display = 'block'; dt2.textContent = mp.down > 9999 ? '💀 쓰러졌어요' : '💀 쓰러졌어요 · ' + Math.ceil(mp.down) + '초 뒤 되살아나요'; } else dt2.style.display = 'none'; }
   { const sp = $('spTag'); if (V.ph === 'battle' && (V.sf > 0 || V.ss > 0)) { const fast = V.sf > 0; sp.style.display = 'block'; sp.className = fast ? '' : 'slow'; sp.textContent = fast ? '⏩ 적이 빠르게 몰려와요 · ' + V.sf + '초' : '🐢 적이 느리게 나와요 · ' + V.ss + '초'; } else sp.style.display = 'none'; }
   { const st = $('smTag'), m = V.sm; if (V.ph === 'battle' && m && m.k) { st.style.display = 'block'; st.textContent = '🎯 ' + m.n + ' · ' + (m.k === 'ref' || m.k === 'twin' ? m.a + '%' : m.a + '/' + m.b) + ' · ⏱' + m.t + '초'; } else if (V.ph === 'battle' && m && m.nt != null && !m.late) { st.style.display = 'block'; st.textContent = '🎯 다음 서브미션까지 ' + m.nt + '초 · 성공 ' + m.ok + '번'; } else st.style.display = 'none'; }
