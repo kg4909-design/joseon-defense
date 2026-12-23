@@ -1,7 +1,8 @@
 'use strict';
 // ====== 조선의 위기 디펜스 : 클라이언트 + 호스트 시뮬레이션 ======
-const VER = 'v0.63';
+const VER = 'v0.64';
 const UPDATES = [
+  { v: 'v0.64', d: '12/23', t: ['🛡 방패병 포위가 30초가 지나도 안 풀리면 저절로 길이 열려요 (어떤 경우에도 포위에 갇혀 멈추지 않게)', '⏩ 탈출 전투에서 늦은 친구를 기다리는 시간을 25초에서 12초로 줄였어요'] },
   { v: 'v0.63', d: '12/21', t: ['🔧 친구와 같이 탈출 전투를 할 때, 방패병 포위가 생기면 떨어져 있던 친구가 처음 자리로 순간이동하던 문제를 고쳤어요. 이제 포위는 가까이 모인 친구들만 가둬요'] },
   { v: 'v0.62', d: '12/18', t: ['🔧 탈출 전투(병자호란 등)에서 달리는 중에 캐릭터가 처음 자리로 순간이동하듯 보이던 화면 오류를 고쳤어요'] },
   { v: 'v0.61', d: '12/15', t: ['🛡 탈출 전투(병자호란 등)에서 방패병이 빙 둘러싸면 앞으로 가도 밀려요. 이유와 해결법(방패병 하나 부수기)을 화면 위에 계속 알려 줘요'] },
@@ -311,7 +312,7 @@ function escGo(hs2) { // 탈출: 살아있는 사람 친구 모두가 오른쪽 
   if (!hu.length) return Math.max(...hs2.map((h) => h.x)) > edge;
   const lag = hu.filter((h) => h.x <= edge); if (lag.length === 0) { G.escW0 = null; return true; }
   const lead = hu.filter((h) => h.x > edge);
-  if (lead.length) { if (G.escW0 == null) G.escW0 = G.t; const left = 25 - (G.t - G.escW0); G.esl = Math.ceil(Math.max(0, left));
+  if (lead.length) { if (G.escW0 == null) G.escW0 = G.t; const left = 12 - (G.t - G.escW0); G.esl = Math.ceil(Math.max(0, left));
     if (left <= 0) { const tx = Math.min(...lead.map((h) => h.x)); for (const h of lag) { h.x = tx - 20; h.y = lead[0].y + rnd(-50, 50); G.fx.push([h.x, h.y, 60, 'sum']); } G.escW0 = null; G.info = { id: Date.now() + Math.random(), tt: '⏩ 시간이 지났어요!', tx: '늦은 친구도 함께 다음 구간으로 이동해요' }; return true; }
     G.esw = lag.map((h) => h.name); for (const h of hu) h.x = Math.min(h.x, G.ww - 140); } else G.escW0 = null;
   return false;
@@ -557,7 +558,7 @@ function ringStep(dt, hs) {
     for (const p of al) { if (p.rgOut) continue; const d = Math.hypot(p.x - Rg.cx, p.y - Rg.cy), m = Rg.R - 24; if (d > m) { p.x = Rg.cx + (p.x - Rg.cx) / d * m; p.y = Rg.cy + (p.y - Rg.cy) / d * m; } }
     G.en = G.en.filter((e) => e.t === 'shld' || e.t === 'boss' || e.t === 'camp' || Math.hypot(e.x - Rg.cx, e.y - Rg.cy) < Rg.R + 80);
     Rg.sp -= dt; if (Rg.sp <= 0 && sh.length && G.en.length < 240) { Rg.sp = 1.0 * (G.dif === DIFF.hard ? 0.8 : G.dif === DIFF.easy ? 1.4 : 1); for (let k = 0; k < 3; k++) { const s0 = sh[rint(sh.length)], t = Math.random() < 0.18 ? 'cav' : Math.random() < 0.2 ? 'shoot' : 'grunt'; spawn(t, hs, [s0.x - Math.cos(s0.ang) * 46, s0.y - Math.sin(s0.ang) * 46]); } }
-    if (sh.length < Rg.N) { const have = new Set(sh.map((e) => e.ang)), gap = Rg.angs.find((a) => !have.has(a)); Rg.brk = G.t; Rg.gap = gap; G.fx.push([Rg.cx + Math.cos(gap || 0) * Rg.R, Rg.cy + Math.sin(gap || 0) * Rg.R, 90, 'lvl']); G.info = { id: Date.now() + Math.random(), tt: '⚔ 포위를 뚫었어요!', tx: '방패병 사이로 길이 열렸어요. 어서 달려요!' }; }
+    if (sh.length < Rg.N || !sh.length || G.t - Rg.t0 > 30) { const have = new Set(sh.map((e) => e.ang)), gap = Rg.angs.find((a) => !have.has(a)); Rg.brk = G.t; Rg.gap = gap; G.fx.push([Rg.cx + Math.cos(gap || 0) * Rg.R, Rg.cy + Math.sin(gap || 0) * Rg.R, 90, 'lvl']); G.info = { id: Date.now() + Math.random(), tt: '⚔ 포위를 뚫었어요!', tx: '방패병 사이로 길이 열렸어요. 어서 달려요!' }; }
 
   } else if (G.t - Rg.brk > 2.5) { G.en = G.en.filter((e) => e.t !== 'shld'); G.ringN = (Rg.n | 0) + 1; G.ring = null; }
 }
