@@ -4,6 +4,10 @@ export const KINDS = ['bug', 'fix', 'idea'];
 const J = (o, s = 200) => new Response(s === 204 ? null : JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,x-admin-key', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'cache-control': 'no-store' } });
 const PII = [/\d{2,3}[-\s.]?\d{3,4}[-\s.]?\d{4}/, /[\w.+-]+@[\w-]+\.[\w.]+/, /https?:\/\/|www\./i, /\b\d{6}[-\s]?[1-4]\d{6}\b/];
 export const hasPII = (t) => PII.some((r) => r.test(t));
+// 욕설·비속어·기분 나쁜 말은 아예 받지 않아요. 띄어쓰기·점·물결로 숨겨도 걸리게 공백/기호를 지우고 검사해요.
+// ※ '죽어요', '보스' 같은 게임 말이 걸리지 않게 단어는 일부러 좁게 골랐어요. 단어를 더하거나 빼려면 이 줄만 고치세요.
+const RUDE = /씨발|시발|씨팔|시팔|씹새|씹할|ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅄ|ㅈㄹ|ㅅㄲ|병신|븅신|지랄|좆|존나|개새끼|새끼야|미친|또라이|미쳤|꺼져|닥쳐|뒤져|디져|죽어라|죽어버려|너죽|느금|애미|패드립|쓰레기|쓰렉|똥겜|망겜|노잼|재미없|바보|멍청|한심|찐따|못생|fuck|shit|bitch|asshole|sibal|ssibal|tlqkf|qudtls|wlfkf/i;
+export const hasRude = (t) => RUDE.test(String(t).replace(/[\s.,·ㆍ\-_~!?^*'"`]+/g, ''));
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 function same(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
@@ -26,6 +30,7 @@ export async function handle(req, store, env, ip) {
     if (!didOk(did) || !game || !KINDS.includes(b.kind)) return J({ err: 'bad' }, 400);
     if (text.length < 5) return J({ err: 'short' }, 400);
     if (hasPII(text)) return J({ err: 'pii' }, 400);
+    if (hasRude(text)) return J({ err: 'rude' }, 400); // 한도(하루 5번)에 세지 않아요
     const day = today(), kd = 'r:' + day + ':d:' + did, ih = await sha((ip || '?') + '|bwj'), ki = 'r:' + day + ':i:' + ih;
     const nd = (await store.get(kd)) || 0, ni = (await store.get(ki)) || 0;
     if (nd >= LIM.did || ni >= LIM.ip) return J({ err: 'limit' }, 429);
